@@ -1,0 +1,8 @@
+[package]
+name = "wor"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+astro = { version = "0.1.0", path = "crates/astro" }
+calc = { version = "0.1.0", path = "crates/calc" }
