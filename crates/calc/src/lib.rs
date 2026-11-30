@@ -19,11 +19,11 @@ impl Expr {
  Neg(a)=>Neg(Box::new(a.derivative(v))),Function(n,a)=>{let d=a.derivative(v);let o=match n.as_str(){"sin"=>Function("cos".into(),a.clone()),"cos"=>Neg(Box::new(Function("sin".into(),a.clone()))),"tan"=>Div(Box::new(c(1.)),Box::new(Pow(Box::new(Function("cos".into(),a.clone())),Box::new(c(2.))))),"exp"=>Function("exp".into(),a.clone()),"ln"=>Div(Box::new(c(1.)),a.clone()),"sqrt"=>Div(Box::new(c(0.5)),Box::new(Function("sqrt".into(),a.clone()))),_=>c(f64::NAN)};Mul(Box::new(o),Box::new(d))}
  }}
  pub fn simplify(self)->Expr{match self{
- Add(a,b)=>{let(a,b)=(a.simplify(),b.simplify());match(&a,&b){(Constant(x),Constant(y))=>Constant(x+y),(Constant(0.),_)=>b,(_,Constant(0.))=>a,_=>Add(Box::new(a),Box::new(b))}},
- Sub(a,b)=>{let(a,b)=(a.simplify(),b.simplify());match(&a,&b){(Constant(x),Constant(y))=>Constant(x-y),(_,Constant(0.))=>a,_=>Sub(Box::new(a),Box::new(b))}},
- Mul(a,b)=>{let(a,b)=(a.simplify(),b.simplify());match(&a,&b){(Constant(x),_)if *x==0.=>Constant(0.),(_,Constant(y))if *y==0.=>Constant(0.),(Constant(1.),_)=>b,(_,Constant(1.))=>a,(Constant(x),Constant(y))=>Constant(x*y),_=>Mul(Box::new(a),Box::new(b))}},
- Div(a,b)=>{let(a,b)=(a.simplify(),b.simplify());match(&a,&b){(_,Constant(1.))=>a,(Constant(x),Constant(y))if *y!=0.=>Constant(x/y),_=>Div(Box::new(a),Box::new(b))}},
- Pow(a,b)=>{let(a,b)=(a.simplify(),b.simplify());match(&a,&b){(_,Constant(0.))=>Constant(1.),(_,Constant(1.))=>a,(Constant(x),Constant(y))=>Constant(x.powf(*y)),_=>Pow(Box::new(a),Box::new(b))}},
+ Add(a,b)=>{let(a,b)=(a.simplify(),b.simplify());if let(Constant(x),Constant(y))=(&a,&b){Constant(x+y)}else if matches!(&a,Constant(x) if *x==0.){b}else if matches!(&b,Constant(x) if *x==0.){a}else{Add(Box::new(a),Box::new(b))}},
+ Sub(a,b)=>{let(a,b)=(a.simplify(),b.simplify());if let(Constant(x),Constant(y))=(&a,&b){Constant(x-y)}else if matches!(&b,Constant(x) if *x==0.){a}else{Sub(Box::new(a),Box::new(b))}},
+ Mul(a,b)=>{let(a,b)=(a.simplify(),b.simplify());if matches!(&a,Constant(x) if *x==0.)||matches!(&b,Constant(x) if *x==0.){Constant(0.)}else if matches!(&a,Constant(x) if *x==1.){b}else if matches!(&b,Constant(x) if *x==1.){a}else if let(Constant(x),Constant(y))=(&a,&b){Constant(x*y)}else{Mul(Box::new(a),Box::new(b))}},
+ Div(a,b)=>{let(a,b)=(a.simplify(),b.simplify());if matches!(&b,Constant(x) if *x==1.){a}else if let(Constant(x),Constant(y))=(&a,&b){if *y!=0.{Constant(x/y)}else{Div(Box::new(a),Box::new(b))}}else{Div(Box::new(a),Box::new(b))}},
+ Pow(a,b)=>{let(a,b)=(a.simplify(),b.simplify());if matches!(&b,Constant(x) if *x==0.){Constant(1.)}else if matches!(&b,Constant(x) if *x==1.){a}else if let(Constant(x),Constant(y))=(&a,&b){Constant(x.powf(*y))}else{Pow(Box::new(a),Box::new(b))}},
  Neg(a)=>match a.simplify(){Constant(x)=>Constant(-x),Neg(x)=>*x,x=>Neg(Box::new(x))},Function(n,a)=>Function(n,Box::new(a.simplify())),x=>x}}
  pub fn evaluate(&self,vars:&HashMap<String,f64>)->Result<f64,MathError>{let x=match self{
  Constant(x)=>*x,Variable(n)=>*vars.get(n).ok_or_else(||MathError::UnknownVariable(n.clone()))?,Add(a,b)=>a.evaluate(vars)?+b.evaluate(vars)?,Sub(a,b)=>a.evaluate(vars)?-b.evaluate(vars)?,Mul(a,b)=>a.evaluate(vars)?*b.evaluate(vars)?,
