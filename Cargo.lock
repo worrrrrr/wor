@@ -50,10 +50,3 @@ version = "0.1.0"
 name = "wor-security"
 version = "0.1.0"
 
-[[package]]
-name = "wor"
-version = "0.1.0"
-dependencies = [
- "wor-astro",
- "wor-calc",
-]
