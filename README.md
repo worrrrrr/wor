@@ -21,7 +21,6 @@ WOR is a Rust workspace for building composable tools, engines, and applications
 | Component | Current state |
 | --- | --- |
 | Rust workspace | Set up |
-| `wor` root binary | Runs a basic placeholder entry point |
 | `wor-cli` | Runs a basic placeholder entry point |
 | `wor-desktop` | Runs a basic placeholder entry point; not a complete desktop UI |
 | `wor-calc` | Initial expression parser, evaluator, differentiation, and polynomial equation solver |
@@ -72,12 +71,6 @@ Build every workspace package:
 cargo build --workspace
 ```
 
-Run the root WOR binary:
-
-```sh
-cargo run -p wor
-```
-
 Run the CLI binary:
 
 ```sh
@@ -90,7 +83,7 @@ Run the desktop package:
 cargo run -p wor-desktop
 ```
 
-**Current limitation:** the root, CLI, and desktop entry points are currently placeholders that print a message. The desktop package is not yet a graphical desktop application, and the CLI does not yet provide a full command set.
+**Current limitation:** the CLI and desktop entry points are currently placeholders that print a message. The desktop package is not yet a graphical desktop application, and the CLI does not yet provide a full command set. The repository root is a virtual Cargo workspace and does not define an executable.
 
 To run a package's tests:
 
@@ -115,7 +108,6 @@ Run from the repository root:
 | `cargo test --workspace` | Run all workspace tests |
 | `cargo fmt --all -- --check` | Check Rust formatting |
 | `cargo fmt --all` | Format Rust source files |
-| `cargo run -p wor` | Run the root binary |
 | `cargo run -p wor-cli` | Run the CLI binary |
 | `cargo run -p wor-desktop` | Run the desktop package entry point |
 
@@ -143,9 +135,7 @@ wor/
 │   ├── scripts/        # Scripting support
 │   ├── security/       # Permissions and security policies
 │   └── README.md       # Crate architecture and folder/icon rules
-├── src/
-│   └── main.rs         # Root wor binary entry point
-├── Cargo.toml          # Workspace and root package configuration
+├── Cargo.toml          # Virtual workspace configuration
 └── Cargo.lock          # Locked dependency versions
 ```
 
