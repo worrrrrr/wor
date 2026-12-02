@@ -125,6 +125,9 @@ When changing a crate, run its focused tests first, then run the workspace check
 
 ```text
 wor/
+├── .agents/
+│   └── skills/         # Task-specific agent workflows
+├── AGENTS.md          # Repository-wide instructions for coding agents
 ├── apps/
 │   └── desktop/       # Desktop application package
 ├── crates/
@@ -169,6 +172,8 @@ See [crates/README.md](crates/README.md) for the detailed responsibilities, arch
 
 ## Documentation
 
+- [Agent instructions](AGENTS.md) — repository-wide rules for AI coding agents.
+- [Agent Skills](.agents/skills/) — task-specific Rust development, crate development, testing, documentation, and architecture-review workflows.
 - [Crate architecture](crates/README.md) — responsibilities, boundaries, and rules for adding crates.
 - Each crate's own source and tests — the authoritative reference for implemented behavior.
 - This root README — installation, build, run, and workspace-level usage.
