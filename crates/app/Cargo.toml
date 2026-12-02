@@ -1,6 +1,6 @@
 [package]
 name = "wor-app"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 
 [dependencies]
@@ -14,3 +14,4 @@ wor-security = { path = "../security" }
 [dependencies.rusqlite]
 version = "0.43"
 features = ["bundled"]
+

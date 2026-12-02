@@ -5944,11 +5944,11 @@ dependencies = [
 
 [[package]]
 name = "wor-agent"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "wor-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "reqwest",
  "rusqlite",
@@ -5961,22 +5961,22 @@ dependencies = [
 
 [[package]]
 name = "wor-astro"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "wor-auto"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "wor-calc"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "num-complex",
 ]
 
 [[package]]
 name = "wor-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "crossterm",
  "ratatui",
@@ -5987,19 +5987,19 @@ dependencies = [
 
 [[package]]
 name = "wor-command"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "wor-context"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "wor-core"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "wor-desktop"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "eframe",
  "egui",
@@ -6009,7 +6009,7 @@ dependencies = [
 
 [[package]]
 name = "wor-models"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "uuid",
@@ -6017,15 +6017,15 @@ dependencies = [
 
 [[package]]
 name = "wor-script"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "wor-security"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "wor-server"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "futures-util",

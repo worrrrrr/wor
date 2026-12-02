@@ -52,6 +52,15 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "ISCC.exe not found" }
           & $iscc installer\wor.iss
 
+      - name: Smoke-test installer
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:RUNNER_TEMP "wor-install"
+          Start-Process -Wait -FilePath "dist\WOR-Setup.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/NOICONS", "/DIR=$target"
+          if (-not (Test-Path (Join-Path $target "wor-cli.exe"))) { throw "installer did not install wor-cli.exe" }
+          & (Join-Path $target "wor-cli.exe") eval "2+2"
+          Start-Process -Wait -FilePath (Join-Path $target "unins000.exe") -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"
+
       - name: Generate checksums
         shell: pwsh
         run: |

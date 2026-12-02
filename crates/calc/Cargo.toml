@@ -1,7 +1,8 @@
 [package]
 name = "wor-calc"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 
 [dependencies]
 num-complex = "0.4"
+
