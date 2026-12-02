@@ -8,3 +8,7 @@ name = "wor-desktop"
 path = "src/main.rs"
 
 [dependencies]
+eframe = "0.38"
+egui = "0.38"
+wor-app = { path = "../../crates/app" }
+wor-models = { path = "../../crates/models" }

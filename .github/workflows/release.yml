@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Build Web app
+        working-directory: apps/web
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Build Rust binaries
+        run: cargo build --release -p wor-server -p wor-cli -p wor-desktop
+
+      - name: Stage portable bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/wor | Out-Null
+          Copy-Item target/release/wor-desktop.exe, target/release/wor-server.exe, target/release/wor-cli.exe dist/wor
+          Copy-Item -Recurse apps/web/build dist/wor/web
+          Copy-Item packaging/start-wor.ps1 dist/wor/start-wor.ps1
+          Copy-Item README.md, docs/production.md dist/wor
+          Compress-Archive -Path dist/wor -DestinationPath dist/wor-windows-x64.zip -Force
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found" }
+          & $iscc installer\wor.iss
+
+      - name: Generate checksums
+        shell: pwsh
+        run: |
+          Get-FileHash dist/wor-windows-x64.zip, dist/WOR-Setup.exe -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $([IO.Path]::GetFileName($_.Path))" } |
+            Set-Content dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: wor-windows-x64
+          path: |
+            dist/wor-windows-x64.zip
+            dist/WOR-Setup.exe
+            dist/SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/wor-windows-x64.zip
+            dist/WOR-Setup.exe
+            dist/SHA256SUMS.txt
+          generate_release_notes: true

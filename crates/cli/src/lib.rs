@@ -9,6 +9,8 @@ use std::fmt;
 
 use wor_calc::{MathError, Root, differentiate, parse_expression, solve_equation};
 
+pub mod tui;
+
 /// Usage text shown by `wor-cli help` and on argument errors.
 pub const USAGE: &str = "\
 WOR command-line tools
@@ -17,6 +19,7 @@ Usage:
   wor-cli eval <expression> [name=value ...]
   wor-cli diff <expression> <variable>
   wor-cli solve <equation> <variable>
+  wor-cli tui
   wor-cli help
   wor-cli --version
 
@@ -43,10 +46,7 @@ pub enum Command {
         variable: String,
     },
     /// Solve a polynomial equation for one variable.
-    Solve {
-        equation: String,
-        variable: String,
-    },
+    Solve { equation: String, variable: String },
     /// Print usage text.
     Help,
     /// Print the package version.
@@ -154,7 +154,11 @@ impl Command {
             }
             Self::Solve { equation, variable } => {
                 let solution = solve_equation(&equation, &variable)?;
-                Ok(format_solution(&solution.variable, solution.degree, &solution.roots))
+                Ok(format_solution(
+                    &solution.variable,
+                    solution.degree,
+                    &solution.roots,
+                ))
             }
             Self::Help => Ok(USAGE.to_string()),
             Self::Version => Ok(format!("wor-cli {}", env!("CARGO_PKG_VERSION"))),
@@ -176,9 +180,9 @@ fn parse_assignments(args: impl Iterator<Item = String>) -> Result<Vec<(String, 
             )));
         };
         validate_variable(name)?;
-        let value = value.parse::<f64>().map_err(|_| {
-            CliError::Usage(format!("`{value}` is not a number (in `{argument}`)"))
-        })?;
+        let value = value
+            .parse::<f64>()
+            .map_err(|_| CliError::Usage(format!("`{value}` is not a number (in `{argument}`)")))?;
         if !value.is_finite() {
             return Err(CliError::Usage(format!(
                 "`{value}` is not a finite number (in `{argument}`)"
@@ -212,10 +216,7 @@ fn validate_variable(name: &str) -> Result<(), CliError> {
     Ok(())
 }
 
-fn reject_extra(
-    mut args: impl Iterator<Item = String>,
-    command: &str,
-) -> Result<(), CliError> {
+fn reject_extra(mut args: impl Iterator<Item = String>, command: &str) -> Result<(), CliError> {
     match args.next() {
         Some(extra) => Err(CliError::Usage(format!(
             "unexpected argument `{extra}` for `{command}`"
@@ -385,10 +386,7 @@ mod tests {
 
     #[test]
     fn formats_version() {
-        let output = Command::parse(args(&["--version"]))
-            .unwrap()
-            .run()
-            .unwrap();
+        let output = Command::parse(args(&["--version"])).unwrap().run().unwrap();
         assert_eq!(output, format!("wor-cli {}", env!("CARGO_PKG_VERSION")));
     }
 

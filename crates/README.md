@@ -18,6 +18,16 @@ AI Agent ต้องอ่านเอกสารนี้ก่อนสร�
 
 ---
 
+## Shared Application Layer
+
+- `app` เป็นเจ้าของ Application Services ที่ทุก Interface ใช้ร่วมกัน: `Workbench`, Validation, SQLite Persistence, Provider Adapters และ Tool Authorization
+- `models` เก็บเฉพาะ Data Models และ Events; ต้องไม่พึ่ง `app` หรือ UI Crate
+- Interface (`cli`, `apps/desktop`, `apps/server`) เรียกผ่าน `app`; Reusable Library ต้องไม่พึ่ง Application
+- `security` เป็นเจ้าของ Deny-by-default Tool Policy; `command` เป็นเจ้าของ Tool Metadata/Registry; `app` บังคับใช้ Policy ก่อน Execute Tool เสมอ
+- `apps/web` เป็น Presentation Layer ที่เรียก Rust API เท่านั้น ไม่มี Business Logic ใน TypeScript
+
+---
+
 ## Crate Responsibilities
 
 ### agent — AI Agents and Orchestration
@@ -34,6 +44,22 @@ AI Agent ต้องอ่านเอกสารนี้ก่อนสร�
 - การจัดการหน้าต่าง Desktop
 - การจัดเก็บข้อมูลพื้นฐานของระบบ
 - การคำนวณทางคณิตศาสตร์เฉพาะทาง
+
+### app — Shared Application Services
+
+หน้าที่:
+- เป็น Application Service Layer ที่ทุก Interface (Desktop, TUI, Web) เรียกใช้ร่วมกัน
+- จัดการ Agent, Conversation, Message, Provider Settings และ Application Settings
+- จัดการ Persistence (SQLite) และ Validation
+- เผยแพร่ Application Events ให้ Interface ที่ subscribe
+- ขึ้นตรงต่อ `wor-models` เท่านั้น; ไม่พึ่งพา UI หรือ Transport
+
+ข้อกำหนด:
+- UI ต้องเรียกผ่าน Public API ของ crate นี้ ไม่เปิด connection ฐานข้อมูลเอง
+- ห้ามใส่ UI, HTTP, หรือ platform-specific logic ใน crate นี้
+- Multi-step writes ต้องอยู่ใน transaction
+
+ไอคอน: โฟลเดอร์ `app` → `folder-app` (Material Icon Theme 5.40.0)
 
 ### astro — Astronomy and Astrodynamics
 

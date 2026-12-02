@@ -1,3 +1,3 @@
-fn main() {
-    println!("WOR Desktop");
+fn main() -> eframe::Result<()> {
+    wor_desktop::run()
 }

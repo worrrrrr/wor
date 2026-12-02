@@ -8,4 +8,8 @@ name = "wor-cli"
 path = "src/main.rs"
 
 [dependencies]
+crossterm = "0.29"
+ratatui = "0.30"
+wor-app = { path = "../app" }
 wor-calc = { path = "../calc" }
+wor-models = { path = "../models" }
