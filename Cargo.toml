@@ -1,12 +1,3 @@
-[package]
-name = "wor"
-version = "0.1.0"
-edition = "2024"
-
 [workspace]
 members = ["crates/*", "apps/*"]
 resolver = "3"
-
-[dependencies]
-astro = { package = "wor-astro", path = "crates/astro" }
-calc = { package = "wor-calc", path = "crates/calc" }
