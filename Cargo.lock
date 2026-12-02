@@ -3,17 +3,77 @@
 version = 4
 
 [[package]]
-name = "astro"
+name = "wor-agent"
 version = "0.1.0"
 
 [[package]]
-name = "calc"
+name = "wor-astro"
+version = "0.1.0"
+
+[[package]]
+name = "wor-auto"
+version = "0.1.0"
+
+[[package]]
+name = "wor-calc"
+version = "0.1.0"
+
+[[package]]
+name = "wor-cli"
+version = "0.1.0"
+
+[[package]]
+name = "wor-command"
+version = "0.1.0"
+
+[[package]]
+name = "wor-context"
+version = "0.1.0"
+
+[[package]]
+name = "wor-core"
+version = "0.1.0"
+
+[[package]]
+name = "wor-desktop"
+version = "0.1.0"
+
+[[package]]
+name = "wor-file"
+version = "0.1.0"
+
+[[package]]
+name = "wor-models"
+version = "0.1.0"
+
+[[package]]
+name = "wor-network"
+version = "0.1.0"
+
+[[package]]
+name = "wor-permission"
+version = "0.1.0"
+
+[[package]]
+name = "wor-registry"
+version = "0.1.0"
+
+[[package]]
+name = "wor-runtime"
+version = "0.1.0"
+
+[[package]]
+name = "wor-script"
+version = "0.1.0"
+
+[[package]]
+name = "wor-system"
 version = "0.1.0"
 
 [[package]]
 name = "wor"
 version = "0.1.0"
 dependencies = [
- "astro",
- "calc",
+ "wor-astro",
+ "wor-calc",
 ]
