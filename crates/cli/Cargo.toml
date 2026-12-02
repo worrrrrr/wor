@@ -8,3 +8,4 @@ name = "wor-cli"
 path = "src/main.rs"
 
 [dependencies]
+wor-calc = { path = "../calc" }

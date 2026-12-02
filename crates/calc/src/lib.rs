@@ -47,4 +47,74 @@ pub fn evaluate(e:&Expr,v:&str,x:f64)->Result<f64,MathError>{e.evaluate(&[(v.to_
 #[derive(Debug,Clone,PartialEq)]pub struct EquationSolution{pub variable:String,pub degree:usize,pub roots:Vec<Root>}
 /// Numerically solve polynomial equations (degree 1+) with Durand–Kerner.
 pub fn solve_equation(s:&str,v:&str)->Result<EquationSolution,MathError>{let(a,b)=parse_equation(s)?;let mut c=Sub(Box::new(a),Box::new(b)).simplify().polynomial(v)?;while c.len()>1&&c.last().unwrap().norm()<1e-13{c.pop();}let n=c.len()-1;if n==0{return Err(MathError::NoRoots)}let lead=*c.last().unwrap();for x in &mut c{*x/=lead}let roots=if n==1{vec![-c[0]]}else{let radius=1.+c[..n].iter().map(|x|x.norm()).fold(0.,f64::max);let mut z:Vec<Complex64>=(0..n).map(|i|Complex64::from_polar(radius,2.*std::f64::consts::PI*(i as f64+0.25)/n as f64)).collect();let mut ok=false;for _ in 0..3000{let mut delta:f64=0.;for i in 0..n{let x=z[i];let val=c[..n].iter().rev().fold(Complex64::new(1.,0.),|a,b|a*x+*b);let mut den=Complex64::new(1.,0.);for j in 0..n{if i!=j{den*=x-z[j]}}if den.norm()>1e-28{let d=val/den;z[i]-=d;delta=delta.max(d.norm())}}if delta<1e-12{ok=true;break}}if !ok{return Err(MathError::DidNotConverge)}z};let roots=roots.into_iter().map(|x|Root{value:x,residual:c.iter().rev().fold(Complex64::new(0.,0.),|a,b|a*x+*b).norm()}).collect();Ok(EquationSolution{variable:v.into(),degree:n,roots})}
+impl fmt::Display for Expr {
+    /// Formats the expression using the fewest parentheses that preserve the tree.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.fmt_prec(f, 0)
+    }
+}
+
+impl Expr {
+    fn precedence(&self) -> u8 {
+        match self {
+            Constant(_) | Variable(_) | Function(..) => 6,
+            Pow(..) => 4,
+            Neg(..) => 3,
+            Mul(..) | Div(..) => 2,
+            Add(..) | Sub(..) => 1,
+        }
+    }
+
+    fn fmt_prec(&self, f: &mut fmt::Formatter<'_>, parent: u8) -> fmt::Result {
+        let parenthesize = self.precedence() < parent
+            || (parent >= 3 && matches!(self, Constant(v) if v.is_sign_negative()));
+        if parenthesize {
+            f.write_str("(")?;
+        }
+        match self {
+            Constant(x) => write!(f, "{x}")?,
+            Variable(name) => f.write_str(name)?,
+            Add(a, b) => {
+                a.fmt_prec(f, self.precedence())?;
+                f.write_str(" + ")?;
+                b.fmt_prec(f, self.precedence())?;
+            }
+            Sub(a, b) => {
+                a.fmt_prec(f, self.precedence())?;
+                f.write_str(" - ")?;
+                b.fmt_prec(f, self.precedence() + 1)?;
+            }
+            Mul(a, b) => {
+                a.fmt_prec(f, self.precedence())?;
+                f.write_str("*")?;
+                b.fmt_prec(f, self.precedence())?;
+            }
+            Div(a, b) => {
+                a.fmt_prec(f, self.precedence())?;
+                f.write_str("/")?;
+                b.fmt_prec(f, self.precedence() + 1)?;
+            }
+            Pow(a, b) => {
+                a.fmt_prec(f, self.precedence() + 1)?;
+                f.write_str("^")?;
+                b.fmt_prec(f, self.precedence())?;
+            }
+            Neg(a) => {
+                f.write_str("-")?;
+                a.fmt_prec(f, self.precedence() + 1)?;
+            }
+            Function(name, a) => {
+                f.write_str(name)?;
+                f.write_str("(")?;
+                a.fmt_prec(f, 0)?;
+                f.write_str(")")?;
+            }
+        }
+        if parenthesize {
+            f.write_str(")")?;
+        }
+        Ok(())
+    }
+}
+
 #[cfg(test)]mod tests{use super::*;#[test]fn eval(){let e=parse_expression("2+3*x^2").unwrap();assert!((evaluate(&e,"x",2.).unwrap()-14.).abs()<1e-10)}#[test]fn diff(){let e=parse_expression("x^3+2*x").unwrap();assert!((evaluate(&differentiate(&e,"x"),"x",2.).unwrap()-14.).abs()<1e-10)}#[test]fn quadratic(){let s=solve_equation("x^2-5*x+6=0","x").unwrap();assert_eq!(s.roots.len(),2);assert!(s.roots.iter().any(|r|(r.value.re-2.).abs()<1e-7));assert!(s.roots.iter().any(|r|(r.value.re-3.).abs()<1e-7))}}
