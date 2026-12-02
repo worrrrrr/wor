@@ -39,27 +39,7 @@ name = "wor-desktop"
 version = "0.1.0"
 
 [[package]]
-name = "wor-file"
-version = "0.1.0"
-
-[[package]]
 name = "wor-models"
-version = "0.1.0"
-
-[[package]]
-name = "wor-network"
-version = "0.1.0"
-
-[[package]]
-name = "wor-permission"
-version = "0.1.0"
-
-[[package]]
-name = "wor-registry"
-version = "0.1.0"
-
-[[package]]
-name = "wor-runtime"
 version = "0.1.0"
 
 [[package]]
@@ -67,7 +47,7 @@ name = "wor-script"
 version = "0.1.0"
 
 [[package]]
-name = "wor-system"
+name = "wor-security"
 version = "0.1.0"
 
 [[package]]
