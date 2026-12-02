@@ -6,6 +6,17 @@ These instructions apply to the entire repository. Before changing a subdirector
 
 WOR is a Rust workspace containing reusable crates and application entry points. The workspace is under active development. Treat the code, Cargo manifests, tests, and current documentation as the source of truth. Do not describe planned functionality as implemented.
 
+## Persistent product implementation state
+
+For work on the WOR product roadmap or any multi-milestone product implementation:
+
+- Read `IMPLEMENTATION.md` and the `project-implementation` Skill before making product changes.
+- Treat `IMPLEMENTATION.md` as the persistent source of truth across sessions. Resume from its current milestone; do not restart completed work.
+- Implement and verify each milestone before marking it complete. After completing one, continue to the next eligible milestone without asking for approval.
+- Record concrete technical decisions, actual verification results, blockers, and the next exact action in `IMPLEMENTATION.md`.
+- Never stop at a proposal or ask the user to decide routine technical details that can be resolved from repository evidence.
+- If a session ends before the roadmap is complete, leave a precise resume point in `IMPLEMENTATION.md`. Do not claim the product is complete while required milestones remain.
+
 ## Required working method
 
 1. Inspect the current working tree, relevant source files, Cargo manifests, and nearby documentation before changing anything.

@@ -13,6 +13,7 @@ WOR is a Rust workspace for building composable tools, engines, and applications
 - [Development commands](#development-commands)
 - [Workspace structure](#workspace-structure)
 - [Crates](#crates)
+- [Implementation roadmap](#implementation-roadmap)
 - [Documentation](#documentation)
 - [Keeping this README up to date](#keeping-this-readme-up-to-date)
 
@@ -160,10 +161,14 @@ The workspace uses Cargo's `crates/*` and `apps/*` members. Each crate has its o
 
 See [crates/README.md](crates/README.md) for the detailed responsibilities, architecture rules, and Material Icon Theme folder associations.
 
+## Implementation roadmap
+
+See [IMPLEMENTATION.md](IMPLEMENTATION.md) for the persistent Desktop, TUI, and Web implementation state, milestone acceptance criteria, and resume instructions. Coding agents must update this file as work progresses.
+
 ## Documentation
 
 - [Agent instructions](AGENTS.md) — repository-wide rules for AI coding agents.
-- [Agent Skills](.agents/skills/) — task-specific Rust development, crate development, testing, documentation, and architecture-review workflows.
+- [Agent Skills](.agents/skills/) — task-specific Rust development, crate development, testing, documentation, architecture review, and the project implementation workflow.
 - [Crate architecture](crates/README.md) — responsibilities, boundaries, and rules for adding crates.
 - Each crate's own source and tests — the authoritative reference for implemented behavior.
 - This root README — installation, build, run, and workspace-level usage.
