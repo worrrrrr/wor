@@ -168,7 +168,7 @@ See [IMPLEMENTATION.md](IMPLEMENTATION.md) for the persistent Desktop, TUI, and 
 ## Documentation
 
 - [Agent instructions](AGENTS.md) — repository-wide rules for AI coding agents.
-- [Agent Skills](.agents/skills/) — task-specific Rust development, crate development, testing, documentation, and architecture-review workflows.
+- [Agent Skills](.agents/skills/) — task-specific Rust development, crate development, testing, documentation, architecture review, and the project implementation workflow.
 - [Crate architecture](crates/README.md) — responsibilities, boundaries, and rules for adding crates.
 - Each crate's own source and tests — the authoritative reference for implemented behavior.
 - This root README — installation, build, run, and workspace-level usage.
