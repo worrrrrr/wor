@@ -1,19 +1,27 @@
 # Crates
 
-Each directory is an independent Rust package in the WOR workspace. Package names use the `wor-*` prefix; directory names are kept readable and, where possible, match Material Icon Theme's built-in folder associations.
+Each directory is an independent Rust package in the WOR workspace. Package names use the `wor-*` prefix. Directory names follow Material Icon Theme's built-in folder associations when the association accurately describes the module; otherwise, the precise technical name is retained and the theme's default folder icon is used.
 
-## Material Icon Theme folder matches
+## Folder icon audit
 
-| Directory | Built-in folder icon association |
-| --- | --- |
-| `calc` | `functions` (math / calculation) |
-| `astro` | `astro` |
-| `command` | `command` |
-| `auto` | `generator` |
-| `core` | `core` |
-| `context` | `context` |
-| `agent` | `robot` |
-| `scripts` | `scripts` |
-| `cli` | `command` |
+| Directory | Theme association | Decision |
+| --- | --- | --- |
+| `calc` | Functions / math | Keep |
+| `astro` | Astro | Keep |
+| `command` | Command | Keep |
+| `auto` | Generator | Keep |
+| `core` | Core | Keep |
+| `context` | Context | Keep |
+| `agent` | Robot | Keep |
+| `scripts` | Scripts | Keep |
+| `cli` | Command | Keep |
+| `models` | Class / models | Keep |
+| `desktop` | Desktop | Keep |
+| `security` | Secure / security | Renamed from `permission` |
+| `runtime` | Default folder | Keep the precise runtime term |
+| `registry` | Default folder | Keep the precise registry term |
+| `file` | Default folder | Keep the precise file abstraction term |
+| `network` | Default folder | Keep the precise networking term |
+| `system` | Default folder | Keep the precise system term |
 
-Other folders use the theme's default folder icon because the theme does not define a dedicated association for those names. No workspace or VS Code icon settings are required.
+The root `crates` and `apps` directories also have built-in associations. No custom icon associations or VS Code settings are needed.
