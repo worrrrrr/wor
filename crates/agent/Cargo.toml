@@ -1,0 +1,22 @@
+[package]
+name = "wor-agent"
+version = "0.1.0"
+edition = "2024"
+description = "Personal agent loop: notes, router, tools"
+
+[lib]
+name = "wor_agent"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+crossterm = "0.28"
+ratatui = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wor-core = { path = "../core" }
+wor-knowledge = { path = "../knowledge" }
+wor-model = { path = "../model" }
+wor-plugin = { path = "../plugin" }
+wor-client = { path = "../client" }

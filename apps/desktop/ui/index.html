@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>wor-harness</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background:#0d1117; color:#e6edf3; }
+  header { padding: 12px 20px; border-bottom:1px solid #21262d; display:flex; gap:12px; align-items:center; }
+  h1 { font-size: 16px; margin:0; color:#58a6ff; }
+  main { display:grid; grid-template-columns: 340px 1fr; height: calc(100vh - 49px); }
+  form { padding: 16px; border-right:1px solid #21262d; display:flex; flex-direction:column; gap:10px; overflow:auto; }
+  label { font-size:12px; color:#8b949e; display:flex; flex-direction:column; gap:4px; }
+  input, select, textarea { background:#161b22; color:#e6edf3; border:1px solid #30363d; border-radius:6px; padding:8px; font:inherit; }
+  textarea { min-height:130px; resize:vertical; }
+  button { background:#238636; color:white; border:0; border-radius:6px; padding:10px; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; }
+  #out { margin:0; padding:16px; overflow:auto; white-space:pre-wrap; font-family:ui-monospace, monospace; font-size:13px; line-height:1.5; }
+  #stream { color:#7ee787; }
+  .tool { color:#79c0ff; }
+  .error { color:#ff7b72; }
+  .hint { color:#8b949e; font-size:12px; }
+  #modal { position:fixed; inset:0; background:rgba(1,4,9,.72); display:flex; align-items:center; justify-content:center; }
+  #modal.hidden { display:none; }
+  #modal .card { width:min(760px, 90vw); background:#161b22; border:1px solid #f85149; border-radius:10px; padding:18px; }
+  #modal h2 { margin:0 0 10px; font-size:15px; color:#ff7b72; }
+  #modal pre { white-space:pre-wrap; max-height:45vh; overflow:auto; background:#0d1117; padding:12px; border-radius:6px; }
+  #modal .actions { display:flex; gap:10px; justify-content:flex-end; margin-top:12px; }
+  #modal .allow { background:#238636; }
+  #modal .deny { background:#da3633; }
+</style>
+</head>
+<body>
+<header><h1>wor-harness</h1><span class="hint">coding agent · desktop</span></header>
+<main>
+  <form id="form">
+    <label>Workspace root<input id="root" value="." /></label>
+    <label>Provider
+      <select id="provider">
+        <option>ollama</option><option>deepseek</option><option>openai</option><option>anthropic</option><option>custom</option>
+      </select>
+    </label>
+    <label>Model<input id="model" placeholder="lfm3:1.7b" /></label>
+    <label>Permission
+      <select id="mode"><option value="ask">ask (modal)</option><option value="allow">allow</option><option value="read-only">read-only</option></select>
+    </label>
+    <label>Task<textarea id="task" placeholder="Fix the failing test"></textarea></label>
+    <button id="run" type="submit">Run task</button>
+    <span class="hint">API key comes from the environment (DEEPSEEK_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY). Ollama needs none.</span>
+  </form>
+  <pre id="out">Ready.</pre>
+</main>
+<div id="modal" class="hidden">
+  <div class="card">
+    <h2 id="modal-title">Permission required</h2>
+    <pre id="modal-body"></pre>
+    <div class="actions">
+      <button class="deny" id="deny" type="button">Deny (n)</button>
+      <button class="allow" id="allow" type="button">Allow (y)</button>
+    </div>
+  </div>
+</div>
+<script>
+  const out = document.getElementById('out');
+  const modal = document.getElementById('modal');
+  const modalBody = document.getElementById('modal-body');
+  const runButton = document.getElementById('run');
+  let approvalId = null;
+  let streamSpan = null;
+
+  function clearStream() {
+    if (streamSpan) {
+      streamSpan.remove();
+      streamSpan = null;
+    }
+  }
+
+  function stream(text) {
+    if (!text) return;
+    if (!streamSpan) {
+      streamSpan = document.createElement('span');
+      streamSpan.id = 'stream';
+      out.appendChild(streamSpan);
+    }
+    streamSpan.appendChild(document.createTextNode(text));
+    out.scrollTop = out.scrollHeight;
+  }
+
+  function line(text, cls) {
+    const span = document.createElement('span');
+    if (cls) span.className = cls;
+    span.textContent = text + '\n';
+    out.appendChild(span);
+    out.scrollTop = out.scrollHeight;
+  }
+
+  function hideModal() {
+    modal.classList.add('hidden');
+    approvalId = null;
+  }
+
+  async function decide(allow) {
+    if (approvalId === null) return;
+    const id = approvalId;
+    hideModal();
+    await window.__TAURI__.core.invoke('resolve_approval', { id, allow });
+  }
+
+  document.getElementById('allow').addEventListener('click', () => decide(true));
+  document.getElementById('deny').addEventListener('click', () => decide(false));
+  document.addEventListener('keydown', (event) => {
+    if (approvalId === null) return;
+    if (event.key === 'y' || event.key === 'Enter') decide(true);
+    if (event.key === 'n' || event.key === 'Escape') decide(false);
+  });
+
+  window.__TAURI__.event.listen('agent-event', (event) => {
+    const payload = event.payload;
+    if (payload.type === 'delta') {
+      stream(payload.text);
+    } else if (payload.type === 'tool') {
+      const prefix = payload.kind === 'call' ? '→ ' : '← ';
+      line(prefix + payload.text, 'tool');
+    } else if (payload.type === 'approval') {
+      approvalId = payload.id;
+      modalBody.textContent = payload.tool + '\n\n' + payload.args;
+      modal.classList.remove('hidden');
+    } else if (payload.type === 'answer') {
+      clearStream();
+      line('\nagent> ' + payload.text);
+    } else if (payload.type === 'error') {
+      clearStream();
+      line('error: ' + payload.text, 'error');
+    } else if (payload.type === 'done') {
+      clearStream();
+      runButton.disabled = false;
+    }
+  });
+
+  document.getElementById('form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    out.textContent = '';
+    streamSpan = null;
+    runButton.disabled = true;
+    try {
+      await window.__TAURI__.core.invoke('run_task', {
+        req: {
+          root: document.getElementById('root').value,
+          provider: document.getElementById('provider').value,
+          model: document.getElementById('model').value || null,
+          mode: document.getElementById('mode').value,
+          task: document.getElementById('task').value,
+        },
+      });
+    } catch (error) {
+      line('error: ' + error, 'error');
+      runButton.disabled = false;
+    }
+  });
+
+  window.__TAURI__.core.invoke('bootstrap').then((config) => {
+    document.getElementById('root').value = config.root;
+    document.getElementById('provider').value = config.provider;
+    document.getElementById('model').value = config.model;
+    document.getElementById('mode').value = config.mode;
+    document.getElementById('task').value = config.task;
+    if (config.autorun && config.task) {
+      setTimeout(() => document.getElementById('form').requestSubmit(), 400);
+    }
+  });
+</script>
+</body>
+</html>

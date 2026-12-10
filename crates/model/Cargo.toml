@@ -1,0 +1,26 @@
+[package]
+name = "wor-model"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "wor_model"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+calc_exact = { package = "calc", path = "../calc" }
+wor-core = { path = "../core" }
+wor-knowledge = { path = "../knowledge" }
+candle-core = "0.11.1"
+candle-nn = "0.11.1"
+clap = { version = "4", features = ["derive"] }
+ctrlc = "3"
+rand = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2.12.1", default-features = false, features = ["native-tls", "json", "gzip"] }
+
+[features]
+default = []
+cuda = ["candle-core/cuda", "candle-nn/cuda"]

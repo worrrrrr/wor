@@ -1,0 +1,10 @@
+{
+  "servers": [
+    {
+      "name": "echo",
+      "transport": "stdio",
+      "command": "python",
+      "args": ["crates/agent/examples/mcp_echo.py"]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+[workspace]
+members = [
+    "crates/core",
+    "crates/plugin",
+    "crates/sandbox",
+    "crates/client"
+, "crates/knowledge",
+    "crates/model",
+    "crates/calc",
+    "crates/astro",
+    "crates/agent",
+    "apps/desktop/src-tauri"]
+resolver = "2"

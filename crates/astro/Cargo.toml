@@ -1,0 +1,11 @@
+[package]
+name = "astro"
+version = "0.1.0"
+edition = "2024"
+description = "Deterministic zodiac helpers; natal charts require an ephemeris"
+
+[dependencies]
+anyhow = "1"
+pleiades-backend = "0.5.7"
+pleiades-types = "0.6.0"
+pleiades-vsop87 = "0.6.3"

@@ -1,0 +1,16 @@
+[package]
+name = "calc"
+version = "0.1.0"
+edition = "2024"
+description = "Exact arithmetic, number theory and combinatorics for olympiad-style problems"
+
+[dependencies]
+anyhow = "1"
+num-bigint = "0.4"
+num-integer = "0.1"
+num-rational = "0.4"
+num-traits = "0.2"
+
+[[bin]]
+name = "calcx"
+path = "src/bin/calcx.rs"

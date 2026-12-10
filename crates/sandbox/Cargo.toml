@@ -1,0 +1,12 @@
+[package]
+name = "wor-sandbox"
+version = "0.1.0"
+edition = "2024"
+description = "Bounded command execution: timeout, output cap, cwd jail"
+
+[lib]
+name = "wor_sandbox"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"

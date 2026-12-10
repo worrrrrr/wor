@@ -1,0 +1,10 @@
+{"question":"โตเกียวเป็นเมืองหลวงของประเทศอะไร","intent":"lookup"}
+{"question":"ปักกิ่งเป็นเมืองหลวงของประเทศใด","intent":"lookup"}
+{"question":"สกุลเงินของอังกฤษคืออะไร","intent":"lookup"}
+{"question":"ภาษาอังกฤษเป็นภาษาของประเทศอะไร","intent":"lookup"}
+{"question":"ห้าบวกห้าเท่ากับเท่าไร","intent":"calc"}
+{"question":"7 คูณ 8 เท่ากับเท่าไร","intent":"calc"}
+{"question":"ประโยค แมวกินข้าว มีประธานอะไร","intent":"structure"}
+{"question":"ช่วยเรียง ข้าว กิน เด็ก","intent":"structure"}
+{"question":"ประเทศไทยมีจังหวัดทั้งหมดกี่แห่ง","intent":"lookup"}
+{"question":"วันนี้อากาศเป็นอย่างไร","intent":"unknown"}

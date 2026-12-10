@@ -1,0 +1,21 @@
+[package]
+name = "wor-plugin"
+version = "0.1.0"
+edition = "2024"
+description = "Tool registry and built-in tools for the personal agent"
+
+[lib]
+name = "wor_plugin"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+astro = { path = "../astro" }
+calc = { path = "../calc" }
+wor-core = { path = "../core" }
+wor-knowledge = { path = "../knowledge" }
+wor-sandbox = { path = "../sandbox" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"
+ureq = { version = "2.12.1", default-features = false, features = ["native-tls", "json"] }

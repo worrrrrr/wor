@@ -1,0 +1,4 @@
+
+thread 'main' (9344) panicked at C:\Users\worrr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.13.0\src\app.rs:1534:11:
+Failed to setup app: runtime error: failed to create webview: WebView2 error: WindowsError(Error { code: HRESULT(0x8000FFFF), message: "Catastrophic failure" })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

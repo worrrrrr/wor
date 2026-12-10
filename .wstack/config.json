@@ -1,0 +1,13 @@
+{
+  "schema": "wstack/workspace/v1",
+  "project": "wor",
+  "createdAt": "2026-12-10T20:28:39.108Z",
+  "commands": {
+    "install": "npm install",
+    "dev": "not detected - fill this in",
+    "test": "not detected - fill this in",
+    "build": "not detected - fill this in",
+    "lint": null,
+    "e2e": "fill in the real browser journey command"
+  }
+}

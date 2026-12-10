@@ -1,0 +1,4 @@
+
+thread 'main' (9680) panicked at C:\Users\worrr\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\tauri-2.13.0\src\app.rs:1534:11:
+Failed to setup app: Access is denied. (os error 5)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

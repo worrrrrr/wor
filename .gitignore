@@ -22,3 +22,24 @@ rustc-ice-*.txt
 #  and can be added to the global gitignore or merged into this file.  For a more nuclear
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 #.idea/
+
+# wor-model generated data
+crates/model/data/corpus.txt
+runs/
+
+lsp-demo/
+
+
+# WebView2 runtime caches (per-machine, regenerated)
+.wor-webview2/
+.wstack/webview2/
+
+# Bulk desktop-run frames; keep the reviewed screenshots
+.wstack/qa/desktop-run/shot-*.png
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Tauri generated schemas
+apps/desktop/src-tauri/gen/

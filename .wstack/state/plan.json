@@ -1,0 +1,3439 @@
+{
+  "schema": "atomic-plan/v1",
+  "feature": "wor-model: from-scratch TinyGPT (Thai) in crates/model",
+  "createdAt": "2026-12-10T20:29:22.267Z",
+  "invariants": [
+    "No Python, shell script, or external model file is required for training or generation.",
+    "A position t never attends to a token at position > t.",
+    "CPU is the default device and the full pipeline must run without CUDA.",
+    "Every checkpoint write is atomic and a failed load never corrupts an existing checkpoint.",
+    "The textarea is not used here: this crate has no DOM and fakes no UI contract."
+  ],
+  "testIds": [],
+  "requirements": [
+    {
+      "id": "R1",
+      "quote": "เทรนโมเดลใหญ่ไม่ได้ มันมีวิธีไหนบ้าง วิธีที่ไม่เหมือนแบบเดิมๆ",
+      "taskIds": [
+        "T05",
+        "T06",
+        "T07",
+        "T15"
+      ]
+    },
+    {
+      "id": "R2",
+      "quote": "crates/model?",
+      "taskIds": [
+        "T01",
+        "T02"
+      ]
+    },
+    {
+      "id": "R3",
+      "quote": "ระยะ 1: Tiny GPT ให้รันได้",
+      "taskIds": [
+        "T08",
+        "T09",
+        "T15"
+      ]
+    },
+    {
+      "id": "R4",
+      "quote": "สร้าง ai llm ด้วย rust",
+      "taskIds": [
+        "T01",
+        "T02",
+        "T05",
+        "T06",
+        "T07"
+      ]
+    },
+    {
+      "id": "R5",
+      "quote": "สร้างโมเดลภาษาไทยและ generate ข้อความได้",
+      "taskIds": [
+        "T03",
+        "T04",
+        "T11",
+        "T12",
+        "T16",
+        "T14"
+      ]
+    },
+    {
+      "id": "R6",
+      "quote": "ต้องรันได้บน GTX 1060 3GB และ i7-4790K (CPU)",
+      "taskIds": [
+        "T05",
+        "T09",
+        "T15",
+        "T16"
+      ]
+    },
+    {
+      "id": "R7",
+      "quote": "ต้องมีหลักฐานวัดผล ไม่ใช่คำอ้าง",
+      "taskIds": [
+        "T08",
+        "T09",
+        "T13",
+        "T17"
+      ]
+    },
+    {
+      "id": "R8",
+      "quote": "ต้องหยุดแล้วเทรนต่อได้ (resume)",
+      "taskIds": [
+        "T08",
+        "T10",
+        "T09"
+      ]
+    },
+    {
+      "id": "R9",
+      "quote": "สร้าง ข้อมูล เพื่อให้เกิดการเรียนรู้ได้ไหม",
+      "taskIds": [
+        "T18",
+        "T19",
+        "T22"
+      ]
+    },
+    {
+      "id": "R10",
+      "quote": "สอนมันไม่ได้หรอ",
+      "taskIds": [
+        "T20",
+        "T21",
+        "T22",
+        "T23"
+      ]
+    },
+    {
+      "id": "R11",
+      "quote": "ต้องมีหลักฐานว่ามันเรียนรู้จริง",
+      "taskIds": [
+        "T20",
+        "T21",
+        "T22",
+        "T24"
+      ]
+    },
+    {
+      "id": "R12",
+      "quote": "ต้องไม่ลืมภาษาไทยระหว่างสอนงาน",
+      "taskIds": [
+        "T22",
+        "T23",
+        "T24",
+        "T18"
+      ]
+    },
+    {
+      "id": "R13",
+      "quote": "สอนมันให้เห็นโครงสร้างประโยคได้ไหม",
+      "taskIds": [
+        "T18",
+        "T19",
+        "T22"
+      ]
+    },
+    {
+      "id": "R14",
+      "quote": "แยกหมวดแล้ววัดตามจริง",
+      "taskIds": [
+        "T25",
+        "T26",
+        "T27"
+      ]
+    },
+    {
+      "id": "R15",
+      "quote": "9.8 - 9.11 เท่ากับเท่าไร",
+      "taskIds": [
+        "T28",
+        "T29",
+        "T30"
+      ]
+    },
+    {
+      "id": "R16",
+      "quote": "{code} ให้มันเลย",
+      "taskIds": [
+        "T28",
+        "T29",
+        "T30"
+      ]
+    },
+    {
+      "id": "R17",
+      "quote": "อยากรู้ว่าระหว่างให้มันพยายามจำ กับให้ code มันเลย",
+      "taskIds": [
+        "T28",
+        "T30",
+        "T31"
+      ]
+    },
+    {
+      "id": "R18",
+      "quote": "คอมมันกาก หาวิธีอื่นดีกว่าให้มันจำ",
+      "taskIds": [
+        "T32",
+        "T33",
+        "T34"
+      ]
+    },
+    {
+      "id": "R19",
+      "quote": "ต้องเทียบให้เห็นว่าวิธีไหนได้ผลกว่า",
+      "taskIds": [
+        "T32",
+        "T34",
+        "T35"
+      ]
+    },
+    {
+      "id": "R20",
+      "quote": "ข้อจำกัดของ rule-based คืออะไร",
+      "taskIds": [
+        "T32",
+        "T33",
+        "T34",
+        "T35"
+      ]
+    },
+    {
+      "id": "R21",
+      "quote": "ที่เราต้องเทรนมัน คือให้มันรู้วิธีหาคำตอบ",
+      "taskIds": [
+        "T36",
+        "T37"
+      ]
+    },
+    {
+      "id": "R22",
+      "quote": "ไปต่อเลยครับ ผมเทรนไม่เป้น",
+      "taskIds": [
+        "T38",
+        "T39",
+        "T40",
+        "T41"
+      ]
+    },
+    {
+      "id": "R23",
+      "quote": "ถ้าเป็นคุนคุณจะสอนอะไรมันยังไง",
+      "taskIds": [
+        "T38",
+        "T41",
+        "T42"
+      ]
+    },
+    {
+      "id": "R24",
+      "quote": "ไปต่อเลยครับ ผมเทรนไม่เป้น",
+      "taskIds": [
+        "T43",
+        "T44",
+        "T45"
+      ]
+    },
+    {
+      "id": "R25",
+      "quote": "ถ้าเป็นคุนจะสอนอะไรมันยังไง",
+      "taskIds": [
+        "T43",
+        "T45",
+        "T46"
+      ]
+    },
+    {
+      "id": "R26",
+      "quote": "ครับ (ทำข้อ 1 ต่อ: classifier + rules end-to-end)",
+      "taskIds": [
+        "T47",
+        "T48",
+        "T49"
+      ]
+    },
+    {
+      "id": "R27",
+      "quote": "วัดผล end-to-end ให้เห็น",
+      "taskIds": [
+        "T47",
+        "T49",
+        "T50"
+      ]
+    },
+    {
+      "id": "R28",
+      "quote": "ต่อเลย (note/recall memory)",
+      "taskIds": [
+        "T51",
+        "T52",
+        "T53"
+      ]
+    },
+    {
+      "id": "R29",
+      "quote": "ไม่มีสมุดจดส่วนตัวไว้บ้างหรอ",
+      "taskIds": [
+        "T51",
+        "T53",
+        "T54"
+      ]
+    },
+    {
+      "id": "R30",
+      "quote": "calc ก่อนก้ได้ (olympiad math, computer engineering)",
+      "taskIds": [
+        "T55",
+        "T56",
+        "T57",
+        "T58"
+      ]
+    },
+    {
+      "id": "R31",
+      "quote": "ทำแบบ auto ไปเลยครับ อันไหนพัฒนาได้ทำ",
+      "taskIds": [
+        "T59",
+        "T60",
+        "T61",
+        "T62",
+        "T63",
+        "T64"
+      ]
+    },
+    {
+      "id": "R32",
+      "quote": "calc olympiad math + computer engineering",
+      "taskIds": [
+        "T61",
+        "T62"
+      ]
+    },
+    {
+      "id": "R33",
+      "quote": "astro western/bazi (start with real pieces)",
+      "taskIds": [
+        "T63",
+        "T64"
+      ]
+    },
+    {
+      "id": "R34",
+      "quote": "เอาแบบเต็มที่จน phase 7",
+      "taskIds": [
+        "T65",
+        "T66",
+        "T67",
+        "T68",
+        "T69",
+        "T70",
+        "T71",
+        "T72",
+        "T73",
+        "T74"
+      ]
+    },
+    {
+      "id": "R35",
+      "quote": "Personal AI Agentic production-ready",
+      "taskIds": [
+        "T67",
+        "T68",
+        "T72",
+        "T73",
+        "T74"
+      ]
+    },
+    {
+      "id": "R36",
+      "quote": "ทำ calc ระดับสูง 3^x=x^9 ตัวแปรหลายตัว",
+      "taskIds": [
+        "T75",
+        "T76"
+      ]
+    },
+    {
+      "id": "R37",
+      "quote": "ทำ run command run code",
+      "taskIds": [
+        "T77",
+        "T78"
+      ]
+    },
+    {
+      "id": "R38",
+      "quote": "ทำดูดวงเชิงลึก ละเอียด",
+      "taskIds": [
+        "T79",
+        "T80"
+      ]
+    },
+    {
+      "id": "R39",
+      "quote": "Real Product OpenCode",
+      "taskIds": [
+        "T81",
+        "T82",
+        "T83",
+        "T84",
+        "T85",
+        "T86"
+      ]
+    },
+    {
+      "id": "R40",
+      "quote": "coding tools + permission + native tool calls",
+      "taskIds": [
+        "T85",
+        "T81",
+        "T82",
+        "T84",
+        "T86"
+      ]
+    },
+    {
+      "id": "R41",
+      "quote": "session resume/persistence",
+      "taskIds": [
+        "T87",
+        "T88",
+        "T90"
+      ]
+    },
+    {
+      "id": "R42",
+      "quote": "coding TUI with approval modal and diff view",
+      "taskIds": [
+        "T87",
+        "T89",
+        "T90"
+      ]
+    },
+    {
+      "id": "R43",
+      "quote": "approval modal + diff view",
+      "taskIds": [
+        "T91",
+        "T92"
+      ]
+    },
+    {
+      "id": "R44",
+      "quote": "repo map + context compaction",
+      "taskIds": [
+        "T93",
+        "T94",
+        "T95"
+      ]
+    },
+    {
+      "id": "R45",
+      "quote": "LSP diagnostics tool",
+      "taskIds": [
+        "T96",
+        "T97",
+        "T98"
+      ]
+    },
+    {
+      "id": "R46",
+      "quote": "MCP client stdio + HTTP JSON-RPC",
+      "taskIds": [
+        "T99",
+        "T100",
+        "T101"
+      ]
+    },
+    {
+      "id": "R47",
+      "quote": "streaming + retry",
+      "taskIds": [
+        "T102",
+        "T103",
+        "T104"
+      ]
+    },
+    {
+      "id": "R48",
+      "quote": "desktop shell",
+      "taskIds": [
+        "T105",
+        "T106"
+      ]
+    },
+    {
+      "id": "R49",
+      "quote": "live provider verification with Ollama",
+      "taskIds": [
+        "T104",
+        "T107",
+        "T108"
+      ]
+    },
+    {
+      "id": "R50",
+      "quote": "ทำแค่ tui ก่อน",
+      "taskIds": [
+        "T109",
+        "T110"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "RED: character vocab round-trip with unknown mapping",
+      "kind": "test",
+      "behavior": "B1",
+      "outcome": "A failing test proves vocab encode/decode round-trips and unseen chars map to <unk>.",
+      "files": [
+        "crates/model/tests/tokenizer.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/tokenizer.rs",
+        "name": "vocab round-trips Thai text and maps unknown chars to unk",
+        "command": "cargo test -p wor-model --test tokenizer"
+      },
+      "verify": "cargo test -p wor-model --test tokenizer",
+      "acceptance": [
+        "Test fails to compile while src/tokenizer.rs is absent.",
+        "After implementation the same test passes."
+      ],
+      "dependsOn": [],
+      "estimateMinutes": 5,
+      "status": "pending"
+    },
+    {
+      "id": "T02",
+      "title": "Implement deterministic character vocab with JSON persistence",
+      "kind": "implement",
+      "behavior": "B1",
+      "outcome": "Vocab::build/encode/decode/save/load work and crate compiles.",
+      "files": [
+        "crates/model/src/tokenizer.rs",
+        "crates/model/src/lib.rs",
+        "crates/model/Cargo.toml"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/tokenizer.rs",
+        "name": "vocab round-trips Thai text and maps unknown chars to unk",
+        "command": "cargo test -p wor-model --test tokenizer"
+      },
+      "verify": "cargo test -p wor-model --test tokenizer",
+      "acceptance": [
+        "cargo test --test tokenizer exits 0.",
+        "Unknown characters encode to id 0 and decode to <unk>."
+      ],
+      "dependsOn": [
+        "T01"
+      ],
+      "estimateMinutes": 12,
+      "status": "pending"
+    },
+    {
+      "id": "T03",
+      "title": "RED: corpus split with in-bounds window sampling",
+      "kind": "test",
+      "behavior": "B2",
+      "outcome": "A failing test proves train/val split sizes and that every batch window stays in range.",
+      "files": [
+        "crates/model/tests/data.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/data.rs",
+        "name": "corpus splits at the requested ratio and batches stay in bounds",
+        "command": "cargo test -p wor-model --test data"
+      },
+      "verify": "cargo test -p wor-model --test data",
+      "acceptance": [
+        "Test fails before src/data.rs exists.",
+        "No sampled window exceeds the split length."
+      ],
+      "dependsOn": [
+        "T02"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T04",
+      "title": "Implement tokenized corpus with train/val windows",
+      "kind": "implement",
+      "behavior": "B2",
+      "outcome": "Corpus::from_text produces token ids, split points, and batch tensors.",
+      "files": [
+        "crates/model/src/data.rs",
+        "crates/model/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/data.rs",
+        "name": "corpus splits at the requested ratio and batches stay in bounds",
+        "command": "cargo test -p wor-model --test data"
+      },
+      "verify": "cargo test -p wor-model --test data",
+      "acceptance": [
+        "Tests pass.",
+        "Batch x and y shapes are (B, T) and y is x shifted by one."
+      ],
+      "dependsOn": [
+        "T03"
+      ],
+      "estimateMinutes": 10,
+      "status": "pending"
+    },
+    {
+      "id": "T05",
+      "title": "RED: causal mask hides future tokens",
+      "kind": "test",
+      "behavior": "B3",
+      "outcome": "A failing test proves logits for prefix positions do not change when a later token changes.",
+      "files": [
+        "crates/model/tests/model.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/model.rs",
+        "name": "changing a future token leaves earlier logits unchanged",
+        "command": "cargo test -p wor-model --test model"
+      },
+      "verify": "cargo test -p wor-model --test model",
+      "acceptance": [
+        "Test fails before model.rs exists.",
+        "Max absolute logit delta on the prefix is 0 after implementation."
+      ],
+      "dependsOn": [
+        "T02"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T06",
+      "title": "Implement GPT config serialization with validation",
+      "kind": "implement",
+      "behavior": "B3",
+      "outcome": "GptConfig round-trips JSON and rejects invalid head/embedding combinations.",
+      "files": [
+        "crates/model/src/config.rs",
+        "crates/model/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/model.rs",
+        "name": "chaning a future token leaves earlier logits unchanged",
+        "command": "cargo test -p wor-model --test model"
+      },
+      "verify": "cargo test -p wor-model --test model",
+      "acceptance": [
+        "Config JSON round-trip equality.",
+        "n_embd % n_head != 0 returns an error."
+      ],
+      "dependsOn": [
+        "T05"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T07",
+      "title": "Implement TinyGPT transformer forward pass",
+      "kind": "implement",
+      "behavior": "B3",
+      "outcome": "Embedding, RMSNorm, RoPE attention, SwiGLU, tied head produce (B,T,V) logits.",
+      "files": [
+        "crates/model/src/model.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/model.rs",
+        "name": "changing a future token leaves earlier logits unchanged",
+        "command": "cargo test -p wor-model --test model"
+      },
+      "verify": "cargo test -p wor-model --test model",
+      "acceptance": [
+        "Causal invariance test passes.",
+        "Forward pass returns exactly (B, T, vocab) logits."
+      ],
+      "dependsOn": [
+        "T06"
+      ],
+      "estimateMinutes": 18,
+      "status": "pending"
+    },
+    {
+      "id": "T08",
+      "title": "RED: one training step lowers loss on fixed batch",
+      "kind": "test",
+      "behavior": "B4",
+      "outcome": "A failing test proves optimizer steps reduce loss and checkpoints resume state.",
+      "files": [
+        "crates/model/tests/train.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/train.rs",
+        "name": "repeated AdamW steps reduce loss on one overfit batch",
+        "command": "cargo test -p wor-model --test train"
+      },
+      "verify": "cargo test -p wor-model --test train",
+      "acceptance": [
+        "Test fails before train.rs exists.",
+        "Loss after 20 steps is lower than the first loss."
+      ],
+      "dependsOn": [
+        "T07"
+      ],
+      "estimateMinutes": 10,
+      "status": "pending"
+    },
+    {
+      "id": "T09",
+      "title": "Implement AdamW trainer with cosine schedule + clipping",
+      "kind": "implement",
+      "behavior": "B4",
+      "outcome": "Training loop reports loss, applies warmup/cosine LR, clips grads, and evaluates.",
+      "files": [
+        "crates/model/src/train.rs",
+        "crates/model/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/train.rs",
+        "name": "repeated AdamW steps reduce loss on one overfit batch",
+        "command": "cargo test -p wor-model --test train"
+      },
+      "verify": "cargo test -p wor-model --test train",
+      "acceptance": [
+        "Overfit test passes.",
+        "LR at step 0 is near zero and rises during warmup."
+      ],
+      "dependsOn": [
+        "T08"
+      ],
+      "estimateMinutes": 18,
+      "status": "pending"
+    },
+    {
+      "id": "T10",
+      "title": "Implement atomic checkpoint save/load",
+      "kind": "implement",
+      "behavior": "B4",
+      "outcome": "Weights plus optimizer step serialize and reload to identical logits.",
+      "files": [
+        "crates/model/src/checkpoint.rs",
+        "crates/model/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/train.rs",
+        "name": "repeated AdamW steps reduce loss on one overfit batch",
+        "command": "cargo test -p wor-model --test train"
+      },
+      "verify": "cargo test -p wor-model --test train",
+      "acceptance": [
+        "Save then load yields identical logits on the same input.",
+        "Checkpoint write uses temp file + rename."
+      ],
+      "dependsOn": [
+        "T09"
+      ],
+      "estimateMinutes": 12,
+      "status": "pending"
+    },
+    {
+      "id": "T11",
+      "title": "RED: sampler respects length + seed",
+      "kind": "test",
+      "behavior": "B5",
+      "outcome": "A failing test proves generation length, prompt preservation, and deterministic seed.",
+      "files": [
+        "crates/model/tests/sample.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/sample.rs",
+        "name": "generate keeps the prompt and stops at max_new_tokens",
+        "command": "cargo test -p wor-model --test sample"
+      },
+      "verify": "cargo test -p wor-model --test sample",
+      "acceptance": [
+        "Test fails before sample.rs exists.",
+        "Two runs with the same seed are identical."
+      ],
+      "dependsOn": [
+        "T07"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T12",
+      "title": "Implement temperature, top-k, top-p sampling",
+      "kind": "implement",
+      "behavior": "B5",
+      "outcome": "generate returns prompt + continuation with the requested decoding controls.",
+      "files": [
+        "crates/model/src/sample.rs",
+        "crates/model/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/sample.rs",
+        "name": "generate keeps the prompt and stops at max_new_tokens",
+        "command": "cargo test -p wor-model --test sample"
+      },
+      "verify": "cargo test -p wor-model --test sample",
+      "acceptance": [
+        "Sample tests pass.",
+        "max_new_tokens=0 returns the prompt unchanged."
+      ],
+      "dependsOn": [
+        "T11"
+      ],
+      "estimateMinutes": 14,
+      "status": "pending"
+    },
+    {
+      "id": "T13",
+      "title": "RED: corpus cleaner strips markup + bad chars",
+      "kind": "test",
+      "behavior": "B6",
+      "outcome": "A failing test proves Wikipedia markup is removed while Thai prose survives.",
+      "files": [
+        "crates/model/tests/prepare.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/prepare.rs",
+        "name": "clean_text removes wiki markup and keeps Thai sentences",
+        "command": "cargo test -p wor-model --test prepare"
+      },
+      "verify": "cargo test -p wor-model --test prepare",
+      "acceptance": [
+        "Test fails before fetch.rs exists.",
+        "No '<' or '>' remains in cleaned output."
+      ],
+      "dependsOn": [
+        "T02"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T14",
+      "title": "Implement Wikipedia fetch + text cleaning",
+      "kind": "implement",
+      "behavior": "B6",
+      "outcome": "prepare_data fetches rows over HTTP and writes an atomic cleaned corpus.",
+      "files": [
+        "crates/model/src/fetch.rs",
+        "crates/model/src/lib.rs",
+        "crates/model/src/bin/prepare_data.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/prepare.rs",
+        "name": "clean_text removes wiki markup and keeps Thai sentences",
+        "command": "cargo test -p wor-model --test prepare"
+      },
+      "verify": "cargo test -p wor-model --test prepare",
+      "acceptance": [
+        "Cleaner test passes.",
+        "A real run writes >= 100k characters and prints article/char counts."
+      ],
+      "dependsOn": [
+        "T13"
+      ],
+      "estimateMinutes": 15,
+      "status": "pending"
+    },
+    {
+      "id": "T15",
+      "title": "Implement train binary with resume + metrics",
+      "kind": "implement",
+      "behavior": "B6",
+      "outcome": "train binary runs headless, logs progress, saves checkpoints and metrics.jsonl.",
+      "files": [
+        "crates/model/src/bin/train.rs",
+        "crates/model/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/train.rs",
+        "name": "repeated AdamW steps reduce loss on one overfit batch",
+        "command": "cargo test -p wor-model --test train"
+      },
+      "verify": "cargo run --release -p wor-model --bin train -- --help",
+      "acceptance": [
+        "--help exits 0 and documents every flag.",
+        "A 200-step real run writes config, vocab, weights and metrics."
+      ],
+      "dependsOn": [
+        "T10",
+        "T04"
+      ],
+      "estimateMinutes": 18,
+      "status": "pending"
+    },
+    {
+      "id": "T16",
+      "title": "Implement generate binary for prompt continuation",
+      "kind": "implement",
+      "behavior": "B6",
+      "outcome": "generate binary loads a run directory and prints a Thai continuation.",
+      "files": [
+        "crates/model/src/bin/generate.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/sample.rs",
+        "name": "generate keeps the prompt and stops at max_new_tokens",
+        "command": "cargo test -p wor-model --test sample"
+      },
+      "verify": "cargo run --release -p wor-model --bin generate -- --help",
+      "acceptance": [
+        "--help exits 0.",
+        "A real run on the trained checkpoint prints non-empty output."
+      ],
+      "dependsOn": [
+        "T12",
+        "T15"
+      ],
+      "estimateMinutes": 10,
+      "status": "pending"
+    },
+    {
+      "id": "T17",
+      "title": "Document run commands + measured baselines",
+      "kind": "docs",
+      "behavior": "B6",
+      "outcome": "crates/model/README.md explains prepare, train, resume, generate and hardware limits.",
+      "files": [
+        "crates/model/README.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/README.md",
+        "name": "commands in README match shipped binaries",
+        "command": "cargo run -p wor-model --bin train -- --help"
+      },
+      "verify": "cargo run -p wor-model --bin train -- --help",
+      "acceptance": [
+        "Every README command maps to a shipped binary flag.",
+        "Limitations of 3GB Pascal GPU are stated."
+      ],
+      "dependsOn": [
+        "T16"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T18",
+      "title": "RED: synthetic Q&A determinism with held-out eval phrasing",
+      "kind": "test",
+      "behavior": "B7",
+      "outcome": "A failing test proves fixed facts + seed produce identical training pairs and a distinct eval phrasing.",
+      "files": [
+        "crates/model/tests/synth.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/synth.rs",
+        "name": "same facts and seed produce identical training pairs",
+        "command": "cargo test -p wor-model --test synth"
+      },
+      "verify": "cargo test -p wor-model --test synth",
+      "acceptance": [
+        "Test fails before src/synth.rs exists.",
+        "Training and eval phrasings differ for every fact."
+      ],
+      "dependsOn": [
+        "T04"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T19",
+      "title": "Implement fact loader with template renderer",
+      "kind": "implement",
+      "behavior": "B7",
+      "outcome": "synth loads facts.tsv, renders 3 training phrasings and 1 held-out phrasing per fact.",
+      "files": [
+        "crates/model/src/synth.rs",
+        "crates/model/data/facts.tsv",
+        "crates/model/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/synth.rs",
+        "name": "same facts and seed produce identical training pairs",
+        "command": "cargo test -p wor-model --test synth"
+      },
+      "verify": "cargo test -p wor-model --test synth",
+      "acceptance": [
+        "Synth tests pass.",
+        "Facts are loaded from TSV with explicit errors on malformed rows."
+      ],
+      "dependsOn": [
+        "T18"
+      ],
+      "estimateMinutes": 15,
+      "status": "pending"
+    },
+    {
+      "id": "T20",
+      "title": "RED: eval text matching with exact numeric comparison",
+      "kind": "test",
+      "behavior": "B7",
+      "outcome": "A failing test proves contained text answers pass and 7 does not match 70.",
+      "files": [
+        "crates/model/tests/eval.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/eval.rs",
+        "name": "text answers match by containment while numbers match exactly",
+        "command": "cargo test -p wor-model --test eval"
+      },
+      "verify": "cargo test -p wor-model --test eval",
+      "acceptance": [
+        "Test fails before src/eval.rs exists.",
+        "Numeric 7 vs 70 is rejected."
+      ],
+      "dependsOn": [
+        "T18"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T21",
+      "title": "Implement eval scoring with JSONL runner",
+      "kind": "implement",
+      "behavior": "B7",
+      "outcome": "eval loads JSONL, scores generations, and reports accuracy plus failures.",
+      "files": [
+        "crates/model/src/eval.rs",
+        "crates/model/src/bin/eval.rs",
+        "crates/model/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/eval.rs",
+        "name": "text answers match by containment while numbers match exactly",
+        "command": "cargo test -p wor-model --test eval"
+      },
+      "verify": "cargo test -p wor-model --test eval",
+      "acceptance": [
+        "Eval tests pass.",
+        "Binary prints total/correct/accuracy and the first failures."
+      ],
+      "dependsOn": [
+        "T20"
+      ],
+      "estimateMinutes": 15,
+      "status": "pending"
+    },
+    {
+      "id": "T22",
+      "title": "Implement build_sft mixed corpus with eval JSONL",
+      "kind": "implement",
+      "behavior": "B7",
+      "outcome": "build_sft writes a 70/30 mixed corpus and a held-out eval file with counts.",
+      "files": [
+        "crates/model/src/bin/build_sft.rs",
+        "crates/model/src/synth.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/synth.rs",
+        "name": "same facts and seed produce identical training pairs",
+        "command": "cargo test -p wor-model --test synth"
+      },
+      "verify": "cargo run --release -p wor-model --bin build_sft -- --help",
+      "acceptance": [
+        "--help exits 0.",
+        "A real run writes both files and prints pair/eval counts."
+      ],
+      "dependsOn": [
+        "T19",
+        "T21",
+        "T04"
+      ],
+      "estimateMinutes": 15,
+      "status": "pending"
+    },
+    {
+      "id": "T23",
+      "title": "Add constant-LR option for fine-tuning",
+      "kind": "implement",
+      "behavior": "B7",
+      "outcome": "train accepts --min-lr-ratio so SFT can hold a low constant learning rate.",
+      "files": [
+        "crates/model/src/bin/train.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/train.rs",
+        "name": "cosine schedule decays but stays above the minimum ratio",
+        "command": "cargo test -p wor-model --test train"
+      },
+      "verify": "cargo run --release -p wor-model --bin train -- --help",
+      "acceptance": [
+        "--help lists --min-lr-ratio.",
+        "Ratio 1.0 keeps every post-warmup LR equal to --lr."
+      ],
+      "dependsOn": [
+        "T09"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T24",
+      "title": "Document synthetic SFT with eval loop",
+      "kind": "docs",
+      "behavior": "B7",
+      "outcome": "README documents build_sft, eval, before/after command order and limits.",
+      "files": [
+        "crates/model/README.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/README.md",
+        "name": "sft commands match the shipped binaries",
+        "command": "cargo run -p wor-model --bin build_sft -- --help"
+      },
+      "verify": "cargo run -p wor-model --bin build_sft -- --help",
+      "acceptance": [
+        "Every SFT command maps to a shipped flag.",
+        "The 70/30 mix and held-out eval are explained."
+      ],
+      "dependsOn": [
+        "T22",
+        "T23"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T25",
+      "title": "RED: eval report groups accuracy by category",
+      "kind": "test",
+      "behavior": "B7",
+      "outcome": "A failing test proves facts, structure and arithmetic are tallied separately.",
+      "files": [
+        "crates/model/tests/eval.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/eval.rs",
+        "name": "report tallies each eval category separately",
+        "command": "cargo test -p wor-model --test eval"
+      },
+      "verify": "cargo test -p wor-model --test eval",
+      "acceptance": [
+        "Test fails before Report::record exists.",
+        "One miss in arithmetic does not lower the facts score."
+      ],
+      "dependsOn": [
+        "T20"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T26",
+      "title": "Implement per-category eval tally in report",
+      "kind": "implement",
+      "behavior": "B7",
+      "outcome": "Report stores total/correct per category and eval prints a category table.",
+      "files": [
+        "crates/model/src/eval.rs",
+        "crates/model/src/bin/eval.rs",
+        "crates/model/src/synth.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/eval.rs",
+        "name": "report tallies each eval category separately",
+        "command": "cargo test -p wor-model --test eval"
+      },
+      "verify": "cargo run --release -p wor-model --bin eval -- --help",
+      "acceptance": [
+        "Category test passes.",
+        "A real eval run prints facts/structure/arithmetic rows."
+      ],
+      "dependsOn": [
+        "T25"
+      ],
+      "estimateMinutes": 12,
+      "status": "pending"
+    },
+    {
+      "id": "T27",
+      "title": "Document category-split eval reporting",
+      "kind": "docs",
+      "behavior": "B7",
+      "outcome": "README explains that accuracy is reported per category and why.",
+      "files": [
+        "crates/model/README.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/README.md",
+        "name": "readme explains category split eval",
+        "command": "cargo run -p wor-model --bin eval -- --help"
+      },
+      "verify": "cargo run -p wor-model --bin eval -- --help",
+      "acceptance": [
+        "README names the three categories.",
+        "It states arithmetic is a stress test, not a claim."
+      ],
+      "dependsOn": [
+        "T26"
+      ],
+      "estimateMinutes": 5,
+      "status": "pending"
+    },
+    {
+      "id": "T28",
+      "title": "RED: calculator evaluates decimals with precedence",
+      "kind": "test",
+      "behavior": "B8",
+      "outcome": "A failing test proves 9.8 - 9.11 formats to -0.31 and precedence/parentheses work.",
+      "files": [
+        "crates/model/tests/calc.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/calc.rs",
+        "name": "calculator handles decimals precedence and parentheses",
+        "command": "cargo test -p wor-model --test calc"
+      },
+      "verify": "cargo test -p wor-model --test calc",
+      "acceptance": [
+        "Test fails before src/calc.rs exists.",
+        "9.8 - 9.11 formats as -0.31."
+      ],
+      "dependsOn": [
+        "T20"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T29",
+      "title": "Implement safe arithmetic parser with tool-call resolution",
+      "kind": "implement",
+      "behavior": "B8",
+      "outcome": "calc::eval/format_number/resolve parse [[calc:...]] without eval or shell.",
+      "files": [
+        "crates/model/src/calc.rs",
+        "crates/model/src/lib.rs",
+        "crates/model/src/bin/calc.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/calc.rs",
+        "name": "calculator handles decimals precedence and parentheses",
+        "command": "cargo test -p wor-model --test calc"
+      },
+      "verify": "cargo test -p wor-model --test calc",
+      "acceptance": [
+        "Calc tests pass.",
+        "Division by zero returns an error, never a panic."
+      ],
+      "dependsOn": [
+        "T28"
+      ],
+      "estimateMinutes": 15,
+      "status": "pending"
+    },
+    {
+      "id": "T30",
+      "title": "Generate tool-use SFT pairs with eval resolution",
+      "kind": "implement",
+      "behavior": "B8",
+      "outcome": "Synthetic tool pairs teach [[calc:...]] output and eval scores the computed value.",
+      "files": [
+        "crates/model/src/synth.rs",
+        "crates/model/src/eval.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/synth.rs",
+        "name": "tool pairs emit calc calls and eval resolves the value",
+        "command": "cargo test -p wor-model --test synth"
+      },
+      "verify": "cargo test -p wor-model --test synth",
+      "acceptance": [
+        "Tool pairs are byte-identical for the same seed.",
+        "A [[calc:9.8-9.11]] generation scores against -0.31."
+      ],
+      "dependsOn": [
+        "T29",
+        "T19"
+      ],
+      "estimateMinutes": 15,
+      "status": "pending"
+    },
+    {
+      "id": "T31",
+      "title": "Document tool-call arithmetic versus memorized arithmetic",
+      "kind": "docs",
+      "behavior": "B8",
+      "outcome": "README shows the direct-answer and calculator-tool paths side by side.",
+      "files": [
+        "crates/model/README.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/README.md",
+        "name": "readme documents calc tool usage",
+        "command": "cargo run -p wor-model --bin calc -- --help"
+      },
+      "verify": "cargo run -p wor-model --bin calc -- --help",
+      "acceptance": [
+        "README shows a real calc invocation.",
+        "It states why in-weights decimal arithmetic is unreliable."
+      ],
+      "dependsOn": [
+        "T30"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T32",
+      "title": "RED: hybrid answers facts, math, structure",
+      "kind": "test",
+      "behavior": "B9",
+      "outcome": "A failing test proves rules + facts + calc answer held-out phrasings without a model.",
+      "files": [
+        "crates/model/tests/hybrid.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/hybrid.rs",
+        "name": "hybrid answers math facts and composed sentences",
+        "command": "cargo test -p wor-model --test hybrid"
+      },
+      "verify": "cargo test -p wor-model --test hybrid",
+      "acceptance": [
+        "Test fails before src/hybrid.rs exists.",
+        "Composed sentence แมวกินข้าว is split by lexicon."
+      ],
+      "dependsOn": [
+        "T29",
+        "T19"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T33",
+      "title": "Implement rule router over facts + calculators",
+      "kind": "implement",
+      "behavior": "B9",
+      "outcome": "Knowledge::answer routes math, sentence structure and fact lookups deterministically.",
+      "files": [
+        "crates/model/src/hybrid.rs",
+        "crates/model/src/lib.rs",
+        "crates/model/src/calc.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/hybrid.rs",
+        "name": "hybrid answers math facts and composed sentences",
+        "command": "cargo test -p wor-model --test hybrid"
+      },
+      "verify": "cargo test -p wor-model --test hybrid",
+      "acceptance": [
+        "Hybrid tests pass.",
+        "Unknown questions return None, not a fabricated answer."
+      ],
+      "dependsOn": [
+        "T32"
+      ],
+      "estimateMinutes": 18,
+      "status": "pending"
+    },
+    {
+      "id": "T34",
+      "title": "Add ask + hybrid eval binaries",
+      "kind": "implement",
+      "behavior": "B9",
+      "outcome": "ask answers one question and eval_hybrid reports per-category accuracy.",
+      "files": [
+        "crates/model/src/bin/ask.rs",
+        "crates/model/src/bin/eval_hybrid.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/hybrid.rs",
+        "name": "hybrid answers math facts and composed sentences",
+        "command": "cargo test -p wor-model --test hybrid"
+      },
+      "verify": "cargo run --release -p wor-model --bin eval_hybrid -- --help",
+      "acceptance": [
+        "--help exits 0 for both binaries.",
+        "A real hybrid eval prints four category rows."
+      ],
+      "dependsOn": [
+        "T33"
+      ],
+      "estimateMinutes": 12,
+      "status": "pending"
+    },
+    {
+      "id": "T35",
+      "title": "Document hybrid router + limits",
+      "kind": "docs",
+      "behavior": "B9",
+      "outcome": "README shows ask/eval_hybrid, the 3-layer architecture and paraphrase limits.",
+      "files": [
+        "crates/model/README.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/README.md",
+        "name": "readme documents hybrid ask commands",
+        "command": "cargo run -p wor-model --bin ask -- --help"
+      },
+      "verify": "cargo run -p wor-model --bin ask -- --help",
+      "acceptance": [
+        "README shows a real ask invocation.",
+        "It states that rules cover known patterns, not arbitrary phrasing."
+      ],
+      "dependsOn": [
+        "T34"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T36",
+      "title": "RED: router exposes the method as a plan",
+      "kind": "test",
+      "behavior": "B10",
+      "outcome": "A failing test proves a question becomes a typed Plan before any answer is produced.",
+      "files": [
+        "crates/model/tests/hybrid.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/hybrid.rs",
+        "name": "router returns calc lookup and unknown plans",
+        "command": "cargo test -p wor-model --test hybrid"
+      },
+      "verify": "cargo test -p wor-model --test hybrid",
+      "acceptance": [
+        "Test fails before Plan exists.",
+        "Reverse lookup is a plan flag, not a hardcoded answer."
+      ],
+      "dependsOn": [
+        "T33"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T37",
+      "title": "Implement Plan enum with an executor",
+      "kind": "implement",
+      "behavior": "B10",
+      "outcome": "Knowledge::plan returns Calc/Lookup/Structure/Unknown and execute resolves it.",
+      "files": [
+        "crates/model/src/hybrid.rs",
+        "crates/model/src/bin/ask.rs",
+        "crates/model/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/hybrid.rs",
+        "name": "router returns calc lookup and unknown plans",
+        "command": "cargo test -p wor-model --test hybrid"
+      },
+      "verify": "cargo test -p wor-model --test hybrid",
+      "acceptance": [
+        "Plan tests pass.",
+        "ask --plan prints the plan JSON without executing it."
+      ],
+      "dependsOn": [
+        "T36"
+      ],
+      "estimateMinutes": 18,
+      "status": "pending"
+    },
+    {
+      "id": "T38",
+      "title": "RED: compact plans round-trip and dataset is deterministic",
+      "kind": "test",
+      "behavior": "B11",
+      "outcome": "A failing test proves every Plan survives to_compact/parse_compact and samples are seed-stable.",
+      "files": [
+        "crates/model/tests/router.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/router.rs",
+        "name": "compact plans round-trip and router data is deterministic",
+        "command": "cargo test -p wor-model --test router"
+      },
+      "verify": "cargo test -p wor-model --test router",
+      "acceptance": [
+        "Test fails before Plan::to_compact exists.",
+        "Eval styles 3/4 never appear in the training split."
+      ],
+      "dependsOn": [
+        "T37"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T39",
+      "title": "Implement compact plan serialization",
+      "kind": "implement",
+      "behavior": "B11",
+      "outcome": "Plan::to_compact/parse_compact/intent encode the method without the answer.",
+      "files": [
+        "crates/model/src/hybrid.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/router.rs",
+        "name": "compact plans round-trip and router data is deterministic",
+        "command": "cargo test -p wor-model --test router"
+      },
+      "verify": "cargo test -p wor-model --test router",
+      "acceptance": [
+        "All plan variants round-trip.",
+        "Malformed plan strings return None."
+      ],
+      "dependsOn": [
+        "T38"
+      ],
+      "estimateMinutes": 10,
+      "status": "pending"
+    },
+    {
+      "id": "T40",
+      "title": "Implement teacher-labeled router dataset with augmentation",
+      "kind": "implement",
+      "behavior": "B11",
+      "outcome": "router builds base + polite paraphrase training data and held-out synonym/alias eval data.",
+      "files": [
+        "crates/model/src/router.rs",
+        "crates/model/src/synth.rs",
+        "crates/model/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/router.rs",
+        "name": "compact plans round-trip and router data is deterministic",
+        "command": "cargo test -p wor-model --test router"
+      },
+      "verify": "cargo test -p wor-model --test router",
+      "acceptance": [
+        "Router tests pass.",
+        "Every kept sample has a non-Unknown teacher plan."
+      ],
+      "dependsOn": [
+        "T39"
+      ],
+      "estimateMinutes": 18,
+      "status": "pending"
+    },
+    {
+      "id": "T41",
+      "title": "Add build_router and eval_router binaries",
+      "kind": "implement",
+      "behavior": "B11",
+      "outcome": "build_router writes mixed text + eval JSONL; eval_router reports exact/intent/answer accuracy.",
+      "files": [
+        "crates/model/src/bin/build_router.rs",
+        "crates/model/src/bin/eval_router.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/router.rs",
+        "name": "compact plans round-trip and router data is deterministic",
+        "command": "cargo test -p wor-model --test router"
+      },
+      "verify": "cargo run --release -p wor-model --bin eval_router -- --help",
+      "acceptance": [
+        "--help exits 0 for both.",
+        "A real eval prints exact/intent/answer rows."
+      ],
+      "dependsOn": [
+        "T40"
+      ],
+      "estimateMinutes": 15,
+      "status": "pending"
+    },
+    {
+      "id": "T42",
+      "title": "Document the router curriculum",
+      "kind": "docs",
+      "behavior": "B11",
+      "outcome": "README explains what to teach (format, intent, slots, direction, refusal) and how.",
+      "files": [
+        "crates/model/README.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/README.md",
+        "name": "readme documents router curriculum commands",
+        "command": "cargo run -p wor-model --bin eval_router -- --help"
+      },
+      "verify": "cargo run -p wor-model --bin eval_router -- --help",
+      "acceptance": [
+        "README lists the five skills and the held-out paraphrase split.",
+        "It states the student never memorizes facts."
+      ],
+      "dependsOn": [
+        "T41"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T43",
+      "title": "RED: intent classifier learns separable labels",
+      "kind": "test",
+      "behavior": "B12",
+      "outcome": "A failing test proves char n-gram features separate calc/lookup/structure/unknown.",
+      "files": [
+        "crates/model/tests/classifier.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/classifier.rs",
+        "name": "classifier learns four intents and is deterministic",
+        "command": "cargo test -p wor-model --test classifier"
+      },
+      "verify": "cargo test -p wor-model --test classifier",
+      "acceptance": [
+        "Test fails before src/classifier.rs exists.",
+        "Same seed gives identical weights."
+      ],
+      "dependsOn": [
+        "T41"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T44",
+      "title": "Implement sparse intent classifier with AdaGrad",
+      "kind": "implement",
+      "behavior": "B12",
+      "outcome": "IntentModel trains on char 1-3 grams and predicts with confidence.",
+      "files": [
+        "crates/model/src/classifier.rs",
+        "crates/model/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/classifier.rs",
+        "name": "classifier learns four intents and is deterministic",
+        "command": "cargo test -p wor-model --test classifier"
+      },
+      "verify": "cargo test -p wor-model --test classifier",
+      "acceptance": [
+        "Classifier tests pass.",
+        "Model serializes to JSON and reloads."
+      ],
+      "dependsOn": [
+        "T43"
+      ],
+      "estimateMinutes": 18,
+      "status": "pending"
+    },
+    {
+      "id": "T45",
+      "title": "Add classifier train and eval binaries",
+      "kind": "implement",
+      "behavior": "B12",
+      "outcome": "train_router_clf writes JSON; eval_router_clf reports intent accuracy and confusions.",
+      "files": [
+        "crates/model/src/bin/train_router_clf.rs",
+        "crates/model/src/bin/eval_router_clf.rs",
+        "crates/model/src/bin/build_router.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/classifier.rs",
+        "name": "classifier learns four intents and is deterministic",
+        "command": "cargo test -p wor-model --test classifier"
+      },
+      "verify": "cargo run --release -p wor-model --bin eval_router_clf -- --help",
+      "acceptance": [
+        "--help exits 0.",
+        "Real eval prints accuracy and a confusion table."
+      ],
+      "dependsOn": [
+        "T44"
+      ],
+      "estimateMinutes": 15,
+      "status": "pending"
+    },
+    {
+      "id": "T46",
+      "title": "Document classifier versus generative router results",
+      "kind": "docs",
+      "behavior": "B12",
+      "outcome": "README records 0/215 generative plan result and the classifier comparison.",
+      "files": [
+        "crates/model/README.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/README.md",
+        "name": "readme documents classifier result",
+        "command": "cargo run -p wor-model --bin eval_router_clf -- --help"
+      },
+      "verify": "cargo run -p wor-model --bin eval_router_clf -- --help",
+      "acceptance": [
+        "README states the generative failure honestly.",
+        "It explains why a classifier fits the hardware."
+      ],
+      "dependsOn": [
+        "T45"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T47",
+      "title": "RED: intent-guided plans extract hard paraphrases",
+      "kind": "test",
+      "behavior": "B13",
+      "outcome": "A failing test proves intent + slots answers Thai word math, subject questions and slashless word order.",
+      "files": [
+        "crates/model/tests/hybrid.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/hybrid.rs",
+        "name": "intent guided plans answer hard paraphrases",
+        "command": "cargo test -p wor-model --test hybrid"
+      },
+      "verify": "cargo test -p wor-model --test hybrid",
+      "acceptance": [
+        "Test fails before plan_with_intent exists.",
+        "ห้าบวกห้า becomes calc|5+5."
+      ],
+      "dependsOn": [
+        "T44"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T48",
+      "title": "Implement intent-guided slot extraction",
+      "kind": "implement",
+      "behavior": "B13",
+      "outcome": "plan_with_intent retries calc/lookup/structure and normalizes Thai number words.",
+      "files": [
+        "crates/model/src/hybrid.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/hybrid.rs",
+        "name": "intent guided plans answer hard paraphrases",
+        "command": "cargo test -p wor-model --test hybrid"
+      },
+      "verify": "cargo test -p wor-model --test hybrid",
+      "acceptance": [
+        "Hybrid tests pass.",
+        "Unknown questions still return Unknown."
+      ],
+      "dependsOn": [
+        "T47"
+      ],
+      "estimateMinutes": 18,
+      "status": "pending"
+    },
+    {
+      "id": "T49",
+      "title": "Wire classifier fallback into ask and eval",
+      "kind": "implement",
+      "behavior": "B13",
+      "outcome": "ask and eval_hybrid use the classifier only when rules return Unknown.",
+      "files": [
+        "crates/model/src/bin/ask.rs",
+        "crates/model/src/bin/eval_hybrid.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/hybrid.rs",
+        "name": "intent guided plans answer hard paraphrases",
+        "command": "cargo test -p wor-model --test hybrid"
+      },
+      "verify": "cargo run --release -p wor-model --bin ask -- --help",
+      "acceptance": [
+        "--classifier is documented.",
+        "Real eval reports fallback count and accuracy."
+      ],
+      "dependsOn": [
+        "T48",
+        "T45"
+      ],
+      "estimateMinutes": 15,
+      "status": "pending"
+    },
+    {
+      "id": "T50",
+      "title": "Document end-to-end fallback results",
+      "kind": "docs",
+      "behavior": "B13",
+      "outcome": "README and evidence record classifier fallback accuracy versus rules alone.",
+      "files": [
+        "crates/model/README.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/README.md",
+        "name": "readme documents fallback eval",
+        "command": "cargo run -p wor-model --bin eval_hybrid -- --help"
+      },
+      "verify": "cargo run -p wor-model --bin eval_hybrid -- --help",
+      "acceptance": [
+        "README shows the end-to-end command.",
+        "It states rules handle most and the classifier only rescues Unknown."
+      ],
+      "dependsOn": [
+        "T49"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T51",
+      "title": "RED: notes persist, supersede and isolate users",
+      "kind": "test",
+      "behavior": "B14",
+      "outcome": "A failing test proves remember/recall/forget across reopen and per-user isolation.",
+      "files": [
+        "crates/model/tests/notes.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/notes.rs",
+        "name": "notes persist supersede forget and isolate users",
+        "command": "cargo test -p wor-model --test notes"
+      },
+      "verify": "cargo test -p wor-model --test notes",
+      "acceptance": [
+        "Test fails before src/notes.rs exists.",
+        "Latest note for a key wins after reopen."
+      ],
+      "dependsOn": [
+        "T49"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T52",
+      "title": "Implement append-only note store",
+      "kind": "implement",
+      "behavior": "B14",
+      "outcome": "NoteStore persists JSONL notes with tombstones and newest-first recall.",
+      "files": [
+        "crates/model/src/notes.rs",
+        "crates/model/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/notes.rs",
+        "name": "notes persist supersede forget and isolate users",
+        "command": "cargo test -p wor-model --test notes"
+      },
+      "verify": "cargo test -p wor-model --test notes",
+      "acceptance": [
+        "Notes tests pass.",
+        "A forget tombstone hides the old value without deleting history."
+      ],
+      "dependsOn": [
+        "T51"
+      ],
+      "estimateMinutes": 16,
+      "status": "pending"
+    },
+    {
+      "id": "T53",
+      "title": "Wire note commands into ask",
+      "kind": "implement",
+      "behavior": "B14",
+      "outcome": "ask handles จำไว้/ลืม/จำอะไรเกี่ยวกับ before touching the router.",
+      "files": [
+        "crates/model/src/bin/ask.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/notes.rs",
+        "name": "notes persist supersede forget and isolate users",
+        "command": "cargo test -p wor-model --test notes"
+      },
+      "verify": "cargo run --release -p wor-model --bin ask -- --help",
+      "acceptance": [
+        "--notes and --user are documented.",
+        "A real remember then recall prints the value."
+      ],
+      "dependsOn": [
+        "T52"
+      ],
+      "estimateMinutes": 12,
+      "status": "pending"
+    },
+    {
+      "id": "T54",
+      "title": "Document notebook commands and limits",
+      "kind": "docs",
+      "behavior": "B14",
+      "outcome": "README explains external memory, key=value syntax and why weights do not change.",
+      "files": [
+        "crates/model/README.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/README.md",
+        "name": "readme documents note commands",
+        "command": "cargo run -p wor-model --bin ask -- --help"
+      },
+      "verify": "cargo run -p wor-model --bin ask -- --help",
+      "acceptance": [
+        "README shows remember/recall/forget.",
+        "It states natural-language note extraction is a later step."
+      ],
+      "dependsOn": [
+        "T53"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T55",
+      "title": "RED: exact math matches known olympiad values",
+      "kind": "test",
+      "behavior": "B15",
+      "outcome": "A failing test pins exact rationals, combinatorics, CRT, primes and base conversion.",
+      "files": [
+        "crates/calc/tests/olympiad.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/calc/tests/olympiad.rs",
+        "name": "exact rational and number theory values",
+        "command": "cargo test -p calc"
+      },
+      "verify": "cargo test -p calc",
+      "acceptance": [
+        "0.1 + 0.2 is exactly 3/10.",
+        "CRT and 64-bit primality match known values."
+      ],
+      "dependsOn": [
+        "T53"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T56",
+      "title": "Implement exact rational parser and combinatorics",
+      "kind": "implement",
+      "behavior": "B15",
+      "outcome": "eval_exact handles + - * / ^ with BigRational; factorial/binomial/Catalan/Fibonacci are exact.",
+      "files": [
+        "crates/calc/src/rational.rs",
+        "crates/calc/src/combinatorics.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/calc/tests/olympiad.rs",
+        "name": "exact rational and number theory values",
+        "command": "cargo test -p calc"
+      },
+      "verify": "cargo test -p calc",
+      "acceptance": [
+        "Exact tests pass.",
+        "Division by zero and non-integer exponents error."
+      ],
+      "dependsOn": [
+        "T55"
+      ],
+      "estimateMinutes": 18,
+      "status": "pending"
+    },
+    {
+      "id": "T57",
+      "title": "Implement modular, number theory and base conversion",
+      "kind": "implement",
+      "behavior": "B15",
+      "outcome": "pow_mod/inverse/CRT, Miller-Rabin/Pollard rho/divisors/sieve and base 2-36 work.",
+      "files": [
+        "crates/calc/src/modular.rs",
+        "crates/calc/src/number_theory.rs",
+        "crates/calc/src/bases.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/calc/tests/olympiad.rs",
+        "name": "exact rational and number theory values",
+        "command": "cargo test -p calc"
+      },
+      "verify": "cargo test -p calc",
+      "acceptance": [
+        "Number theory tests pass.",
+        "Invalid bases/digits return errors."
+      ],
+      "dependsOn": [
+        "T56"
+      ],
+      "estimateMinutes": 18,
+      "status": "pending"
+    },
+    {
+      "id": "T58",
+      "title": "Document calc limits and workspace membership",
+      "kind": "docs",
+      "behavior": "B15",
+      "outcome": "calc README states exactness, limits and module map; crate is a workspace member.",
+      "files": [
+        "crates/calc/README.md",
+        "Cargo.toml"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/calc/README.md",
+        "name": "readme maps modules and limits",
+        "command": "cargo test -p calc"
+      },
+      "verify": "cargo test -p calc",
+      "acceptance": [
+        "README lists every module.",
+        "It states the exponent and 64-bit factoring limits."
+      ],
+      "dependsOn": [
+        "T57"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T59",
+      "title": "RED: exact plans keep fractions and powers",
+      "kind": "test",
+      "behavior": "B16",
+      "outcome": "A failing test proves exact markers and ^ route to BigRational.",
+      "files": [
+        "crates/model/tests/hybrid.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/hybrid.rs",
+        "name": "exact math keeps fractions and powers exact",
+        "command": "cargo test -p wor-model --test hybrid"
+      },
+      "verify": "cargo test -p wor-model --test hybrid",
+      "acceptance": [
+        "1/3+1/6 -> 1/2.",
+        "Float path still returns 0.69 for 9.8-9.11."
+      ],
+      "dependsOn": [
+        "T57"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T60",
+      "title": "Implement Exact plan backed by BigRational",
+      "kind": "implement",
+      "behavior": "B16",
+      "outcome": "Plan::Exact parses/serializes/executes through the calc crate.",
+      "files": [
+        "crates/model/src/hybrid.rs",
+        "crates/model/src/calc.rs",
+        "crates/model/Cargo.toml"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/model/tests/hybrid.rs",
+        "name": "exact math keeps fractions and powers exact",
+        "command": "cargo test -p wor-model --test hybrid"
+      },
+      "verify": "cargo test -p wor-model --test hybrid",
+      "acceptance": [
+        "Hybrid tests pass.",
+        "Exact expressions never overflow f64."
+      ],
+      "dependsOn": [
+        "T59"
+      ],
+      "estimateMinutes": 12,
+      "status": "pending"
+    },
+    {
+      "id": "T61",
+      "title": "RED: computer engineering helpers match known values",
+      "kind": "test",
+      "behavior": "B17",
+      "outcome": "A failing test pins two's complement, Amdahl, CPI and size units.",
+      "files": [
+        "crates/calc/tests/computer.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/calc/tests/computer.rs",
+        "name": "computer engineering helpers match known values",
+        "command": "cargo test -p calc --test computer"
+      },
+      "verify": "cargo test -p calc --test computer",
+      "acceptance": [
+        "-1 in 8 bits is 11111111.",
+        "Amdahl(0.5,2)=4/3."
+      ],
+      "dependsOn": [
+        "T57"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T62",
+      "title": "Implement computer engineering module and CLI",
+      "kind": "implement",
+      "behavior": "B17",
+      "outcome": "bits/hex/amdahl/cpi/mips/size are exposed through calcx.",
+      "files": [
+        "crates/calc/src/computer.rs",
+        "crates/calc/src/bin/calcx.rs",
+        "crates/calc/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/calc/tests/computer.rs",
+        "name": "computer engineering helpers match known values",
+        "command": "cargo test -p calc --test computer"
+      },
+      "verify": "cargo test -p calc --test computer",
+      "acceptance": [
+        "Computer tests pass.",
+        "calcx bits/signed/amdahl size work."
+      ],
+      "dependsOn": [
+        "T61"
+      ],
+      "estimateMinutes": 15,
+      "status": "pending"
+    },
+    {
+      "id": "T63",
+      "title": "RED: sun sign boundaries and year animals",
+      "kind": "test",
+      "behavior": "B18",
+      "outcome": "A failing test pins zodiac boundaries and known animal years.",
+      "files": [
+        "crates/astro/tests/zodiac.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/astro/tests/zodiac.rs",
+        "name": "sun sign boundaries and year animals",
+        "command": "cargo test -p astro"
+      },
+      "verify": "cargo test -p astro",
+      "acceptance": [
+        "Mar 21 is Aries, Mar 20 is Pisces.",
+        "2024 is Dragon, 1990 is Horse."
+      ],
+      "dependsOn": [
+        "T58"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T64",
+      "title": "Implement astro zodiac core with honest limits",
+      "kind": "implement",
+      "behavior": "B18",
+      "outcome": "astro exposes sun_sign and animal_for_year plus astrox; natal charts are not faked.",
+      "files": [
+        "crates/astro/src/zodiac.rs",
+        "crates/astro/src/bin/astrox.rs",
+        "crates/astro/README.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/astro/tests/zodiac.rs",
+        "name": "sun sign boundaries and year animals",
+        "command": "cargo test -p astro"
+      },
+      "verify": "cargo test -p astro",
+      "acceptance": [
+        "Astro tests pass.",
+        "README states ephemeris-dependent systems are not implemented."
+      ],
+      "dependsOn": [
+        "T63"
+      ],
+      "estimateMinutes": 15,
+      "status": "pending"
+    },
+    {
+      "id": "T65",
+      "title": "RED: tool registry and built-in tools",
+      "kind": "test",
+      "behavior": "B19",
+      "outcome": "A failing test pins registry, calc, astro, facts and notes behavior.",
+      "files": [
+        "crates/plugin/tests/tools.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/plugin/tests/tools.rs",
+        "name": "registry calls tools and reports missing",
+        "command": "cargo test -p wor-plugin"
+      },
+      "verify": "cargo test -p wor-plugin",
+      "acceptance": [
+        "Missing tool errors.",
+        "Notes isolate users."
+      ],
+      "dependsOn": [
+        "T60"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T66",
+      "title": "Implement plugin registry with five tools",
+      "kind": "implement",
+      "behavior": "B19",
+      "outcome": "ToolRegistry registers calc/astro/facts/notes/shell.",
+      "files": [
+        "crates/plugin/src/lib.rs",
+        "crates/plugin/src/tools.rs",
+        "crates/plugin/Cargo.toml"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/plugin/tests/tools.rs",
+        "name": "registry calls tools and reports missing",
+        "command": "cargo test -p wor-plugin"
+      },
+      "verify": "cargo test -p wor-plugin",
+      "acceptance": [
+        "Plugin tests pass.",
+        "Shell is opt-in."
+      ],
+      "dependsOn": [
+        "T65"
+      ],
+      "estimateMinutes": 15,
+      "status": "pending"
+    },
+    {
+      "id": "T67",
+      "title": "RED: agent loop with notes tools and refusal",
+      "kind": "test",
+      "behavior": "B20",
+      "outcome": "A failing test pins notes, calc, astro, facts, shell and unknown handling.",
+      "files": [
+        "crates/agent/tests/agent.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/tests/agent.rs",
+        "name": "agent handles notes tools and unknown",
+        "command": "cargo test -p wor-agent"
+      },
+      "verify": "cargo test -p wor-agent",
+      "acceptance": [
+        "Unknown does not fabricate.",
+        "Shell is opt-in."
+      ],
+      "dependsOn": [
+        "T66"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T68",
+      "title": "Implement agent loop CLI history and TUI",
+      "kind": "implement",
+      "behavior": "B20",
+      "outcome": "PersonalAgent + personal + personal_tui + transcript.",
+      "files": [
+        "crates/agent/src/lib.rs",
+        "crates/agent/src/bin/personal.rs",
+        "crates/agent/src/bin/personal_tui.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/tests/agent.rs",
+        "name": "agent handles notes tools and unknown",
+        "command": "cargo test -p wor-agent"
+      },
+      "verify": "cargo test -p wor-agent",
+      "acceptance": [
+        "Agent tests pass.",
+        "TUI builds."
+      ],
+      "dependsOn": [
+        "T67"
+      ],
+      "estimateMinutes": 20,
+      "status": "pending"
+    },
+    {
+      "id": "T69",
+      "title": "RED: sandbox timeout output cap and path jail",
+      "kind": "test",
+      "behavior": "B21",
+      "outcome": "A failing test proves echo, timeout and path escape behavior.",
+      "files": [
+        "crates/sandbox/tests/sandbox.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/sandbox/tests/sandbox.rs",
+        "name": "sandbox bounds command time and paths",
+        "command": "cargo test -p wor-sandbox"
+      },
+      "verify": "cargo test -p wor-sandbox",
+      "acceptance": [
+        "Timeout kills child.",
+        "Path escape is rejected."
+      ],
+      "dependsOn": [
+        "T66"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T70",
+      "title": "Implement sandbox command runner",
+      "kind": "implement",
+      "behavior": "B21",
+      "outcome": "run/resolve_path enforce timeout, cap and cwd jail.",
+      "files": [
+        "crates/sandbox/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/sandbox/tests/sandbox.rs",
+        "name": "sandbox bounds command time and paths",
+        "command": "cargo test -p wor-sandbox"
+      },
+      "verify": "cargo test -p wor-sandbox",
+      "acceptance": [
+        "Sandbox tests pass.",
+        "Docs state it is not a container."
+      ],
+      "dependsOn": [
+        "T69"
+      ],
+      "estimateMinutes": 12,
+      "status": "pending"
+    },
+    {
+      "id": "T71",
+      "title": "RED: OpenAI client request shape",
+      "kind": "test",
+      "behavior": "B22",
+      "outcome": "A failing test pins URL, body and empty-key rejection.",
+      "files": [
+        "crates/client/tests/client.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/client/tests/client.rs",
+        "name": "request shape is stable",
+        "command": "cargo test -p wor-client"
+      },
+      "verify": "cargo test -p wor-client",
+      "acceptance": [
+        "URL/body stable.",
+        "Empty key rejected."
+      ],
+      "dependsOn": [
+        "T68"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T72",
+      "title": "Implement OpenAI client with tool loop",
+      "kind": "implement",
+      "behavior": "B22",
+      "outcome": "OpenAiClient + agent TOOL loop (max 4 steps).",
+      "files": [
+        "crates/client/src/lib.rs",
+        "crates/agent/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/client/tests/client.rs",
+        "name": "request shape is stable",
+        "command": "cargo test -p wor-client"
+      },
+      "verify": "cargo test -p wor-client",
+      "acceptance": [
+        "Client tests pass.",
+        "Tool loop feeds results back (agent test)."
+      ],
+      "dependsOn": [
+        "T71"
+      ],
+      "estimateMinutes": 18,
+      "status": "pending"
+    },
+    {
+      "id": "T73",
+      "title": "Implement golden eval harness",
+      "kind": "implement",
+      "behavior": "B20",
+      "outcome": "eval_agent runs JSONL cases and reports accuracy.",
+      "files": [
+        "crates/agent/src/bin/eval_agent.rs",
+        "crates/agent/data/cases.jsonl"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/data/cases.jsonl",
+        "name": "golden cases cover notes tools refusal",
+        "command": "cargo run -p wor-agent --bin eval_agent -- --classifier runs/router_clf.json"
+      },
+      "verify": "cargo run -p wor-agent --bin eval_agent -- --classifier runs/router_clf.json",
+      "acceptance": [
+        "All cases pass.",
+        "Failures print expected vs actual."
+      ],
+      "dependsOn": [
+        "T68"
+      ],
+      "estimateMinutes": 12,
+      "status": "pending"
+    },
+    {
+      "id": "T74",
+      "title": "Document the agent MVP and honest limits",
+      "kind": "docs",
+      "behavior": "B20",
+      "outcome": "README/docs/evidence describe the agent, TUI, API loop and limits.",
+      "files": [
+        "README.md",
+        "docs/PERSONAL-AGENT.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "README.md",
+        "name": "readme documents personal agent",
+        "command": "cargo run -p wor-agent --bin personal -- --help"
+      },
+      "verify": "cargo run -p wor-agent --bin personal -- --help",
+      "acceptance": [
+        "Commands match binaries.",
+        "No parity claim."
+      ],
+      "dependsOn": [
+        "T73"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T75",
+      "title": "RED: solver finds transcendental roots and linear systems",
+      "kind": "test",
+      "behavior": "B24",
+      "outcome": "A failing test pins 3^x=x^9, polynomial roots and 2-variable systems.",
+      "files": [
+        "crates/calc/tests/solve.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/calc/tests/solve.rs",
+        "name": "solver finds transcendental roots and linear systems",
+        "command": "cargo test -p calc --test solve"
+      },
+      "verify": "cargo test -p calc --test solve",
+      "acceptance": [
+        "Roots include 27 and ~1.15.",
+        "2x+3y=13, x-y=1 gives 3.2/2.2."
+      ],
+      "dependsOn": [
+        "T57"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T76",
+      "title": "Implement expression parser and numeric solver",
+      "kind": "implement",
+      "behavior": "B24",
+      "outcome": "expr eval with variables/functions, numeric roots, affine systems.",
+      "files": [
+        "crates/calc/src/expr.rs",
+        "crates/calc/src/solve.rs",
+        "crates/calc/src/bin/calcx.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/calc/tests/solve.rs",
+        "name": "solver finds transcendental roots and linear systems",
+        "command": "cargo test -p calc --test solve"
+      },
+      "verify": "cargo test -p calc --test solve",
+      "acceptance": [
+        "Solver tests pass.",
+        "calcx solve/linear work."
+      ],
+      "dependsOn": [
+        "T75"
+      ],
+      "estimateMinutes": 20,
+      "status": "pending"
+    },
+    {
+      "id": "T77",
+      "title": "RED: code runner executes python node and shell",
+      "kind": "test",
+      "behavior": "B25",
+      "outcome": "A failing test proves bounded code execution for three languages.",
+      "files": [
+        "crates/plugin/tests/code.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/plugin/tests/code.rs",
+        "name": "code runner executes python node and shell",
+        "command": "cargo test -p wor-plugin --test code"
+      },
+      "verify": "cargo test -p wor-plugin --test code",
+      "acceptance": [
+        "python 6*7 -> 42.",
+        "node 2+2 -> 4."
+      ],
+      "dependsOn": [
+        "T70"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T78",
+      "title": "Implement code execution tool and agent wiring",
+      "kind": "implement",
+      "behavior": "B25",
+      "outcome": "CodeTool runs python/node/rust/shell; agent exposes /code opt-in.",
+      "files": [
+        "crates/plugin/src/tools.rs",
+        "crates/agent/src/lib.rs",
+        "crates/agent/src/bin/personal.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/plugin/tests/code.rs",
+        "name": "code runner executes python node and shell",
+        "command": "cargo test -p wor-plugin --test code"
+      },
+      "verify": "cargo test -p wor-plugin --test code",
+      "acceptance": [
+        "Code tests pass.",
+        "Code is opt-in."
+      ],
+      "dependsOn": [
+        "T77"
+      ],
+      "estimateMinutes": 18,
+      "status": "pending"
+    },
+    {
+      "id": "T79",
+      "title": "RED: deep chart placements houses and bazi",
+      "kind": "test",
+      "behavior": "B26",
+      "outcome": "A failing test pins J2000 Sun, chart structure, vedic pada and 2024 bazi.",
+      "files": [
+        "crates/astro/tests/positions.rs",
+        "crates/astro/tests/chart.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/astro/tests/chart.rs",
+        "name": "western vedic and bazi charts are consistent",
+        "command": "cargo test -p astro"
+      },
+      "verify": "cargo test -p astro",
+      "acceptance": [
+        "Sun at J2000 is 280.46.",
+        "2024 is 甲辰, 1949-10-01 is 甲子."
+      ],
+      "dependsOn": [
+        "T64"
+      ],
+      "estimateMinutes": 10,
+      "status": "pending"
+    },
+    {
+      "id": "T80",
+      "title": "Implement ephemeris-backed western vedic and bazi charts",
+      "kind": "implement",
+      "behavior": "B26",
+      "outcome": "positions/western/vedic/bazi modules plus astrox chart/bazi.",
+      "files": [
+        "crates/astro/src/positions.rs",
+        "crates/astro/src/western.rs",
+        "crates/astro/src/bazi.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/astro/tests/chart.rs",
+        "name": "western vedic and bazi charts are consistent",
+        "command": "cargo test -p astro"
+      },
+      "verify": "cargo test -p astro",
+      "acceptance": [
+        "Astro tests pass.",
+        "Reports print real positions."
+      ],
+      "dependsOn": [
+        "T79"
+      ],
+      "estimateMinutes": 20,
+      "status": "pending"
+    },
+    {
+      "id": "T81",
+      "title": "RED: coding tools read write patch search",
+      "kind": "test",
+      "behavior": "B27",
+      "outcome": "A failing test pins workspace tools and path jail.",
+      "files": [
+        "crates/plugin/tests/coding.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/plugin/tests/coding.rs",
+        "name": "coding tools read write patch and search",
+        "command": "cargo test -p wor-plugin --test coding"
+      },
+      "verify": "cargo test -p wor-plugin --test coding",
+      "acceptance": [
+        "Patch replaces exactly one match.",
+        "Path escape is rejected."
+      ],
+      "dependsOn": [
+        "T70"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T82",
+      "title": "Implement coding tools and tool specs",
+      "kind": "implement",
+      "behavior": "B27",
+      "outcome": "read/write/patch/list/search/run/git tools with provider specs.",
+      "files": [
+        "crates/plugin/src/coding.rs",
+        "crates/plugin/src/lib.rs",
+        "crates/core/src/lib.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/plugin/tests/coding.rs",
+        "name": "coding tools read write patch and search",
+        "command": "cargo test -p wor-plugin --test coding"
+      },
+      "verify": "cargo test -p wor-plugin --test coding",
+      "acceptance": [
+        "Coding tests pass.",
+        "Tool specs expose string args."
+      ],
+      "dependsOn": [
+        "T81"
+      ],
+      "estimateMinutes": 20,
+      "status": "pending"
+    },
+    {
+      "id": "T83",
+      "title": "RED: coding agent fixes a failing test",
+      "kind": "test",
+      "behavior": "B28",
+      "outcome": "A failing e2e test proves read→patch→run→pass and permission denial.",
+      "files": [
+        "crates/agent/tests/coding_agent.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/tests/coding_agent.rs",
+        "name": "coding agent fixes a failing python test",
+        "command": "cargo test -p wor-agent --test coding_agent"
+      },
+      "verify": "cargo test -p wor-agent --test coding_agent",
+      "acceptance": [
+        "File is patched and test prints ok.",
+        "read-only blocks write."
+      ],
+      "dependsOn": [
+        "T82"
+      ],
+      "estimateMinutes": 10,
+      "status": "pending"
+    },
+    {
+      "id": "T84",
+      "title": "Implement coding agent permissions and harness CLI",
+      "kind": "implement",
+      "behavior": "B28",
+      "outcome": "CodingAgent + harness with modes and provider selection.",
+      "files": [
+        "crates/agent/src/coding.rs",
+        "crates/agent/src/permission.rs",
+        "crates/agent/src/bin/harness.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/tests/coding_agent.rs",
+        "name": "coding agent fixes a failing python test",
+        "command": "cargo test -p wor-agent --test coding_agent"
+      },
+      "verify": "cargo test -p wor-agent --test coding_agent",
+      "acceptance": [
+        "E2E test passes.",
+        "harness --help lists providers/modes."
+      ],
+      "dependsOn": [
+        "T83"
+      ],
+      "estimateMinutes": 20,
+      "status": "pending"
+    },
+    {
+      "id": "T85",
+      "title": "RED: native tool-call request and response",
+      "kind": "test",
+      "behavior": "B29",
+      "outcome": "A failing test pins tools schema, tool messages and tool_calls parsing.",
+      "files": [
+        "crates/client/tests/client.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/client/tests/client.rs",
+        "name": "native tool-call request and response",
+        "command": "cargo test -p wor-client"
+      },
+      "verify": "cargo test -p wor-client",
+      "acceptance": [
+        "tools appear in request.",
+        "tool_calls parse."
+      ],
+      "dependsOn": [
+        "T84"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T86",
+      "title": "Implement native tool-calls and Anthropic adapter",
+      "kind": "implement",
+      "behavior": "B29",
+      "outcome": "OpenAI-compatible native tools + Anthropic text fallback.",
+      "files": [
+        "crates/client/src/lib.rs",
+        "crates/client/src/anthropic.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/client/tests/client.rs",
+        "name": "native tool-call request and response",
+        "command": "cargo test -p wor-client"
+      },
+      "verify": "cargo test -p wor-client",
+      "acceptance": [
+        "Client tests pass.",
+        "Anthropic body/response verified."
+      ],
+      "dependsOn": [
+        "T85"
+      ],
+      "estimateMinutes": 20,
+      "status": "pending"
+    },
+    {
+      "id": "T87",
+      "title": "RED: session logs and resumes task-answer turns",
+      "kind": "test",
+      "behavior": "B30",
+      "outcome": "A failing test proves JSONL events and resume history.",
+      "files": [
+        "crates/agent/tests/session.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/tests/session.rs",
+        "name": "session logs events and resumes history",
+        "command": "cargo test -p wor-agent --test session"
+      },
+      "verify": "cargo test -p wor-agent --test session",
+      "acceptance": [
+        "Task/Answer events persist.",
+        "Resume yields one turn."
+      ],
+      "dependsOn": [
+        "T84"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T88",
+      "title": "Implement append-only session and resume",
+      "kind": "implement",
+      "behavior": "B30",
+      "outcome": "Session JSONL + CodingAgent session/resume/reporter.",
+      "files": [
+        "crates/agent/src/session.rs",
+        "crates/agent/src/coding.rs",
+        "crates/agent/src/bin/harness.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/tests/session.rs",
+        "name": "session logs events and resumes history",
+        "command": "cargo test -p wor-agent --test session"
+      },
+      "verify": "cargo test -p wor-agent --test session",
+      "acceptance": [
+        "Session tests pass.",
+        "harness --resume works."
+      ],
+      "dependsOn": [
+        "T87"
+      ],
+      "estimateMinutes": 15,
+      "status": "pending"
+    },
+    {
+      "id": "T89",
+      "title": "Implement coding TUI with approvals and diff",
+      "kind": "implement",
+      "behavior": "B30",
+      "outcome": "harness_tui chat, tool trace, approval modal, diff pane, session.",
+      "files": [
+        "crates/agent/src/bin/harness_tui.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/src/bin/harness_tui.rs",
+        "name": "coding tui exposes help and builds",
+        "command": "cargo run -p wor-agent --bin harness_tui -- --help"
+      },
+      "verify": "cargo run -p wor-agent --bin harness_tui -- --help",
+      "acceptance": [
+        "TUI builds.",
+        "Approval modal and diff pane present."
+      ],
+      "dependsOn": [
+        "T88"
+      ],
+      "estimateMinutes": 20,
+      "status": "pending"
+    },
+    {
+      "id": "T90",
+      "title": "Document TUI and session workflow",
+      "kind": "docs",
+      "behavior": "B30",
+      "outcome": "README/docs/evidence show TUI, approvals, diff and resume.",
+      "files": [
+        "README.md",
+        "docs/PERSONAL-AGENT.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "README.md",
+        "name": "readme documents coding tui",
+        "command": "cargo run -p wor-agent --bin harness_tui -- --help"
+      },
+      "verify": "cargo run -p wor-agent --bin harness_tui -- --help",
+      "acceptance": [
+        "Commands match binaries.",
+        "Session semantics documented."
+      ],
+      "dependsOn": [
+        "T89"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T91",
+      "title": "RED: approval channel and diff preview",
+      "kind": "test",
+      "behavior": "B31",
+      "outcome": "A failing test proves allow/deny round-trip and patch diff formatting.",
+      "files": [
+        "crates/agent/tests/tui.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/tests/tui.rs",
+        "name": "approval round trip and diff preview",
+        "command": "cargo test -p wor-agent --test tui"
+      },
+      "verify": "cargo test -p wor-agent --test tui",
+      "acceptance": [
+        "Allow returns true, deny false.",
+        "Diff shows old and new sides."
+      ],
+      "dependsOn": [
+        "T89"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T92",
+      "title": "Implement TUI approval channel and diff helper",
+      "kind": "implement",
+      "behavior": "B31",
+      "outcome": "PendingApprover + diff_preview shared by the TUI.",
+      "files": [
+        "crates/agent/src/tui.rs",
+        "crates/agent/src/bin/harness_tui.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/tests/tui.rs",
+        "name": "approval round trip and diff preview",
+        "command": "cargo test -p wor-agent --test tui"
+      },
+      "verify": "cargo test -p wor-agent --test tui",
+      "acceptance": [
+        "TUI tests pass.",
+        "Harness TUI builds."
+      ],
+      "dependsOn": [
+        "T91"
+      ],
+      "estimateMinutes": 12,
+      "status": "pending"
+    },
+    {
+      "id": "T93",
+      "title": "RED: repo map indexes symbols and bounds context",
+      "kind": "test",
+      "behavior": "B32",
+      "outcome": "A failing test proves skip rules, ranking, budget and compaction.",
+      "files": [
+        "crates/agent/tests/repo_map.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/tests/repo_map.rs",
+        "name": "repo map indexes symbols and bounds context",
+        "command": "cargo test -p wor-agent --test repo_map"
+      },
+      "verify": "cargo test -p wor-agent --test repo_map",
+      "acceptance": [
+        "target/ is skipped.",
+        "session.rs ranks before main.rs.",
+        "context length <= budget."
+      ],
+      "dependsOn": [
+        "T92"
+      ],
+      "estimateMinutes": 8,
+      "status": "pending"
+    },
+    {
+      "id": "T94",
+      "title": "Implement repo map and context injection",
+      "kind": "implement",
+      "behavior": "B32",
+      "outcome": "RepoMap + CodingAgent system prompt + tool output compaction + print-context.",
+      "files": [
+        "crates/agent/src/repo_map.rs",
+        "crates/agent/src/coding.rs",
+        "crates/agent/src/bin/harness.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/tests/repo_map.rs",
+        "name": "repo map indexes symbols and bounds context",
+        "command": "cargo test -p wor-agent --test repo_map"
+      },
+      "verify": "cargo test -p wor-agent --test repo_map",
+      "acceptance": [
+        "Repo map tests pass.",
+        "harness --print-context works without a key."
+      ],
+      "dependsOn": [
+        "T93"
+      ],
+      "estimateMinutes": 20,
+      "status": "pending"
+    },
+    {
+      "id": "T95",
+      "title": "Document repo map and context budget",
+      "kind": "docs",
+      "behavior": "B32",
+      "outcome": "README/evidence document map, budget and print-context.",
+      "files": [
+        "README.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "README.md",
+        "name": "readme documents repo map",
+        "command": "cargo run -p wor-agent --bin harness -- --help"
+      },
+      "verify": "cargo run -p wor-agent --bin harness -- --help",
+      "acceptance": [
+        "print-context documented.",
+        "Context budget documented."
+      ],
+      "dependsOn": [
+        "T94"
+      ],
+      "estimateMinutes": 6,
+      "status": "pending"
+    },
+    {
+      "id": "T96",
+      "title": "RED: LSP client collects publishDiagnostics",
+      "kind": "test",
+      "behavior": "B33",
+      "outcome": "A failing test uses a fake JSON-RPC server and checks parsed diagnostics.",
+      "files": [
+        "crates/plugin/tests/lsp.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/plugin/tests/lsp.rs",
+        "name": "lsp client collects publish diagnostics",
+        "command": "cargo test -p wor-plugin --test lsp"
+      },
+      "verify": "cargo test -p wor-plugin --test lsp",
+      "acceptance": [
+        "initialize/didOpen handshake works.",
+        "Diagnostics parsed with severity."
+      ],
+      "dependsOn": [
+        "T94"
+      ],
+      "estimateMinutes": 10,
+      "status": "pending"
+    },
+    {
+      "id": "T97",
+      "title": "Implement LSP client and diagnostics tool",
+      "kind": "implement",
+      "behavior": "B33",
+      "outcome": "stdio JSON-RPC client + lsp_diagnostics tool registered.",
+      "files": [
+        "crates/plugin/src/lsp.rs",
+        "crates/plugin/src/coding.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/plugin/tests/lsp.rs",
+        "name": "lsp client collects publish diagnostics",
+        "command": "cargo test -p wor-plugin --test lsp"
+      },
+      "verify": "cargo test -p wor-plugin --test lsp",
+      "acceptance": [
+        "LSP tests pass.",
+        "Tool is in coding registry."
+      ],
+      "dependsOn": [
+        "T96"
+      ],
+      "estimateMinutes": 20,
+      "status": "pending"
+    },
+    {
+      "id": "T98",
+      "title": "Add harness diagnostics command",
+      "kind": "implement",
+      "behavior": "B33",
+      "outcome": "harness --diagnostics prints LSP output without an API key.",
+      "files": [
+        "crates/agent/src/bin/harness.rs",
+        "README.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/src/bin/harness.rs",
+        "name": "harness diagnostics command",
+        "command": "cargo run -p wor-agent --bin harness -- --help"
+      },
+      "verify": "cargo run -p wor-agent --bin harness -- --help",
+      "acceptance": [
+        "--diagnostics documented.",
+        "Real rust-analyzer run returns errors."
+      ],
+      "dependsOn": [
+        "T97"
+      ],
+      "estimateMinutes": 10,
+      "status": "pending"
+    },
+    {
+      "id": "T99",
+      "title": "RED: MCP stdio HTTP and registry",
+      "kind": "test",
+      "behavior": "B34",
+      "outcome": "A failing test proves stdio/HTTP MCP and schema registration.",
+      "files": [
+        "crates/plugin/tests/mcp.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/plugin/tests/mcp.rs",
+        "name": "mcp stdio http and registry",
+        "command": "cargo test -p wor-plugin --test mcp"
+      },
+      "verify": "cargo test -p wor-plugin --test mcp",
+      "acceptance": [
+        "stdio echo returns text.",
+        "HTTP echo returns text.",
+        "registry exposes input schema."
+      ],
+      "dependsOn": [
+        "T98"
+      ],
+      "estimateMinutes": 10,
+      "status": "pending"
+    },
+    {
+      "id": "T100",
+      "title": "Implement MCP client and tool adapters",
+      "kind": "implement",
+      "behavior": "B34",
+      "outcome": "McpClient stdio/http + mcp_<server>_<tool> adapters.",
+      "files": [
+        "crates/plugin/src/mcp.rs",
+        "crates/plugin/src/lib.rs",
+        "crates/plugin/Cargo.toml"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/plugin/tests/mcp.rs",
+        "name": "mcp stdio http and registry",
+        "command": "cargo test -p wor-plugin --test mcp"
+      },
+      "verify": "cargo test -p wor-plugin --test mcp",
+      "acceptance": [
+        "MCP tests pass.",
+        "Tool schemas preserved."
+      ],
+      "dependsOn": [
+        "T99"
+      ],
+      "estimateMinutes": 20,
+      "status": "pending"
+    },
+    {
+      "id": "T101",
+      "title": "Wire MCP config into harness and TUI",
+      "kind": "implement",
+      "behavior": "B34",
+      "outcome": "harness/TUI --mcp-config, --list-tools, --call-tool.",
+      "files": [
+        "crates/agent/src/coding.rs",
+        "crates/agent/src/bin/harness.rs",
+        "crates/agent/src/bin/harness_tui.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/plugin/tests/mcp.rs",
+        "name": "mcp stdio http and registry",
+        "command": "cargo test -p wor-plugin --test mcp"
+      },
+      "verify": "cargo run -p wor-agent --bin harness -- --help",
+      "acceptance": [
+        "--mcp-config documented.",
+        "list/call work without API key."
+      ],
+      "dependsOn": [
+        "T100"
+      ],
+      "estimateMinutes": 15,
+      "status": "pending"
+    },
+    {
+      "id": "T102",
+      "title": "RED: streaming deltas and retry on 500",
+      "kind": "test",
+      "behavior": "B35",
+      "outcome": "A failing test proves SSE deltas and retry-then-success.",
+      "files": [
+        "crates/client/tests/stream.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/client/tests/stream.rs",
+        "name": "streaming deltas and retry on 500",
+        "command": "cargo test -p wor-client --test stream"
+      },
+      "verify": "cargo test -p wor-client --test stream",
+      "acceptance": [
+        "Deltas hel+lo -> hello.",
+        "500,500,200 -> ok."
+      ],
+      "dependsOn": [
+        "T101"
+      ],
+      "estimateMinutes": 8,
+      "status": "passed"
+    },
+    {
+      "id": "T103",
+      "title": "Implement SSE streaming and retry",
+      "kind": "implement",
+      "behavior": "B35",
+      "outcome": "OpenAiClient/Anthropic retry; SSE deltas and tool-call accumulation.",
+      "files": [
+        "crates/client/src/lib.rs",
+        "crates/client/src/anthropic.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/client/tests/stream.rs",
+        "name": "streaming deltas and retry on 500",
+        "command": "cargo test -p wor-client --test stream"
+      },
+      "verify": "cargo test -p wor-client --test stream",
+      "acceptance": [
+        "Streaming tests pass.",
+        "Retries bounded by max_retries."
+      ],
+      "dependsOn": [
+        "T102"
+      ],
+      "estimateMinutes": 18,
+      "status": "passed"
+    },
+    {
+      "id": "T104",
+      "title": "Wire streaming into agent and TUI",
+      "kind": "implement",
+      "behavior": "B35",
+      "outcome": "CodingEvent::Delta, live TUI bubble, --stream flag.",
+      "files": [
+        "crates/agent/src/coding.rs",
+        "crates/agent/src/bin/harness_tui.rs",
+        "crates/agent/src/bin/harness.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/tests/coding_agent.rs",
+        "name": "streaming deltas reach the reporter",
+        "command": "cargo test -p wor-agent --test coding_agent"
+      },
+      "verify": "cargo test -p wor-agent --test coding_agent",
+      "acceptance": [
+        "Reporter receives deltas.",
+        "TUI builds with streaming."
+      ],
+      "dependsOn": [
+        "T103"
+      ],
+      "estimateMinutes": 15,
+      "status": "passed"
+    },
+    {
+      "id": "T105",
+      "title": "RED: desktop shell builds with Tauri",
+      "kind": "test",
+      "behavior": "B36",
+      "outcome": "A build check proves the Tauri app compiles with its config.",
+      "files": [
+        "apps/desktop/src-tauri/tauri.conf.json"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "apps/desktop/src-tauri/tauri.conf.json",
+        "name": "desktop shell builds with tauri",
+        "command": "cargo build -p wor-desktop"
+      },
+      "verify": "cargo build -p wor-desktop",
+      "acceptance": [
+        "Tauri app compiles.",
+        "Config points at ui/."
+      ],
+      "dependsOn": [
+        "T104"
+      ],
+      "estimateMinutes": 10,
+      "status": "passed"
+    },
+    {
+      "id": "T106",
+      "title": "Implement Tauri desktop shell",
+      "kind": "implement",
+      "behavior": "B36",
+      "outcome": "Tauri command run_task + static UI.",
+      "files": [
+        "apps/desktop/src-tauri/src/main.rs",
+        "apps/desktop/ui/index.html",
+        "apps/desktop/src-tauri/tauri.conf.json"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "apps/desktop/src-tauri/tauri.conf.json",
+        "name": "desktop shell builds with tauri",
+        "command": "cargo build -p wor-desktop"
+      },
+      "verify": "cargo build -p wor-desktop",
+      "acceptance": [
+        "Build passes.",
+        "UI invokes run_task."
+      ],
+      "dependsOn": [
+        "T105"
+      ],
+      "estimateMinutes": 20,
+      "status": "passed"
+    },
+    {
+      "id": "T107",
+      "title": "Verify live Ollama provider task",
+      "kind": "test",
+      "behavior": "B37",
+      "outcome": "A real local model fixes a failing test through harness tools.",
+      "files": [
+        "live-demo/calcmod.py",
+        "live-demo/test_calc.py"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "live-demo/test_calc.py",
+        "name": "live ollama fixes calcmod and test passes",
+        "command": "python live-demo/test_calc.py"
+      },
+      "verify": "python live-demo/test_calc.py",
+      "acceptance": [
+        "calcmod.py returns a+b.",
+        "test prints ok."
+      ],
+      "dependsOn": [
+        "T104"
+      ],
+      "estimateMinutes": 10,
+      "status": "passed"
+    },
+    {
+      "id": "T108",
+      "title": "Document live provider and desktop evidence",
+      "kind": "docs",
+      "behavior": "B37",
+      "outcome": "README/evidence record Ollama run and Tauri build.",
+      "files": [
+        "README.md",
+        ".wstack/evidence/EVIDENCE.md"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "README.md",
+        "name": "readme documents live provider",
+        "command": "cargo run -p wor-agent --bin harness -- --help"
+      },
+      "verify": "cargo run -p wor-agent --bin harness -- --help",
+      "acceptance": [
+        "Live trace documented.",
+        "Desktop build documented."
+      ],
+      "dependsOn": [
+        "T107"
+      ],
+      "estimateMinutes": 6,
+      "status": "passed"
+    },
+    {
+      "id": "T109",
+      "title": "RED: TUI renders chat diff stream approval",
+      "kind": "test",
+      "behavior": "B38",
+      "outcome": "A failing test renders the TUI and checks every panel.",
+      "files": [
+        "crates/agent/tests/tui_app.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/tests/tui_app.rs",
+        "name": "tui renders chat diff stream approval",
+        "command": "cargo test -p wor-agent --test tui_app"
+      },
+      "verify": "cargo test -p wor-agent --test tui_app",
+      "acceptance": [
+        "Approval modal visible.",
+        "Diff shows old/new.",
+        "Streaming text visible."
+      ],
+      "dependsOn": [
+        "T108"
+      ],
+      "estimateMinutes": 8,
+      "status": "passed"
+    },
+    {
+      "id": "T110",
+      "title": "Implement shared TUI state and snapshot",
+      "kind": "implement",
+      "behavior": "B38",
+      "outcome": "App/draw in library + harness_tui --snapshot.",
+      "files": [
+        "crates/agent/src/tui.rs",
+        "crates/agent/src/bin/harness_tui.rs"
+      ],
+      "testIds": [],
+      "test": {
+        "file": "crates/agent/tests/tui_app.rs",
+        "name": "tui renders chat diff stream approval",
+        "command": "cargo test -p wor-agent --test tui_app"
+      },
+      "verify": "cargo test -p wor-agent --test tui_app",
+      "acceptance": [
+        "TUI tests pass.",
+        "Snapshot renders without a terminal."
+      ],
+      "dependsOn": [
+        "T109"
+      ],
+      "estimateMinutes": 15,
+      "status": "passed"
+    }
+  ]
+}

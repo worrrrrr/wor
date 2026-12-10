@@ -1,0 +1,152 @@
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"kind":"call","name":"run_command","text":"python test_calc.py","type":"tool"}
+{"kind":"result","text":"exit=Some(0) timed_out=false\nstdout:\nok\nstderr:\n","type":"tool"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"","type":"delta"}
+{"text":"Running","type":"delta"}
+{"text":" `","type":"delta"}
+{"text":"python","type":"delta"}
+{"text":" test","type":"delta"}
+{"text":"_","type":"delta"}
+{"text":"calc","type":"delta"}
+{"text":".py","type":"delta"}
+{"text":"`","type":"delta"}
+{"text":" produced","type":"delta"}
+{"text":" the","type":"delta"}
+{"text":" following","type":"delta"}
+{"text":" output","type":"delta"}
+{"text":":","type":"delta"}
+{"text":"\n\n-","type":"delta"}
+{"text":" **","type":"delta"}
+{"text":"std","type":"delta"}
+{"text":"out","type":"delta"}
+{"text":":**","type":"delta"}
+{"text":" `","type":"delta"}
+{"text":"ok","type":"delta"}
+{"text":"`","type":"delta"}
+{"text":"\n-","type":"delta"}
+{"text":" **","type":"delta"}
+{"text":"st","type":"delta"}
+{"text":"derr","type":"delta"}
+{"text":":**","type":"delta"}
+{"text":" (","type":"delta"}
+{"text":"empty","type":"delta"}
+{"text":")","type":"delta"}
+{"text":"\n\nExit","type":"delta"}
+{"text":" code","type":"delta"}
+{"text":":","type":"delta"}
+{"text":" `","type":"delta"}
+{"text":"Some","type":"delta"}
+{"text":"(","type":"delta"}
+{"text":"0","type":"delta"}
+{"text":")`","type":"delta"}
+{"text":" (","type":"delta"}
+{"text":"success","type":"delta"}
+{"text":"),","type":"delta"}
+{"text":" no","type":"delta"}
+{"text":" timeout","type":"delta"}
+{"text":".","type":"delta"}
+{"text":"\n\nNo","type":"delta"}
+{"text":" files","type":"delta"}
+{"text":" were","type":"delta"}
+{"text":" modified","type":"delta"}
+{"text":".","type":"delta"}
+{"text":"Running `python test_calc.py` produced the following output:\n\n- **stdout:** `ok`\n- **stderr:** (empty)\n\nExit code: `Some(0)` (success), no timeout.\n\nNo files were modified.","type":"answer"}
+{"type":"done"}
