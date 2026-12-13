@@ -1,47 +1,54 @@
-# WOR Web
+# sv
 
-SvelteKit 3 (Svelte 5, TypeScript, Bun) client for the WOR workbench. It is
-presentation only: agents, conversations, messages, settings, persistence, and
-provider calls all live in the Rust services behind `/api`.
+Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
 
-## Development
+## Creating a project
 
-Start the Rust API first (from the repository root):
+If you're seeing this, you've probably already done this step. Congrats!
 
 ```sh
-cargo run -p wor-server
+# create a new project
+npx sv create my-app
 ```
 
-Then run the Web app:
+To recreate this project with the same configuration:
 
 ```sh
-bun install
-bun run dev
+# recreate this project
+bun x sv@1.7.1 create --template minimal --types ts --add prettier tailwindcss="plugins:none" sveltekit-adapter="adapter:bun" experimental="features:async,remoteFunctions" mdsvex="plugins:anchors,code-blocks,external-links,figures,page-data,toc,diagram,tabs,steps,references,emoji,embeds,elements,citations,callouts" --install bun web
 ```
 
-Vite proxies `/api` to `http://127.0.0.1:8787`, so no CORS setup is needed.
+## Adding features
 
-## Build
+Add features to your project with `sv add`:
 
 ```sh
-bun run build
+npx sv add
 ```
 
-`adapter-static` writes the SPA to `build/` with `index.html` as the fallback.
-`wor-server` serves that directory automatically when present, or from
-`WOR_WEB_DIR`.
-
-## Checks
+For example, to add Tailwind CSS:
 
 ```sh
-bun run check   # svelte-check
-bun run test    # Vitest
-bun run lint    # Prettier
+npx sv add tailwindcss
 ```
 
-## Configuration
+## Developing
 
-Provider selection is stored through the API at `/api/settings`. For a local
-Ollama instance use kind `open_ai_compatible`, base URL
-`http://127.0.0.1:11434/v1`, and model `lfm3:1.7b`. Remote provider keys are read
-from `WOR_API_KEY` by the server and are never stored in the browser or SQLite.
+Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+
+```sh
+npm run dev
+
+# or start the server and open the app in a new browser tab
+npm run dev -- --open
+```
+
+## Building
+
+To create a production version of your app:
+
+```sh
+npm run build
+```
+
+You can preview the production build with `npm run preview`.
