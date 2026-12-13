@@ -276,7 +276,7 @@
 	{#if menu}
 		<!-- popover anchored under the panel header, where its trigger lives -->
 		<div
-			class="absolute top-11 left-56 z-30 w-56 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
+			class="absolute top-10 left-13 z-30 w-51 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
 			role="menu"
 			tabindex="0"
 		>
@@ -318,6 +318,7 @@
 		</div>
 	{/if}
 </div>
+
 
 
 
