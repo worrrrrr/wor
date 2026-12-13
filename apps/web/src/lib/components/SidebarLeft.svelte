@@ -140,22 +140,9 @@
 				: 'w-53'}"
 			aria-label="แชทที่บันทึกไว้"
 		>
-			<!-- panel options live here, next to what they control -->
-			<div class="flex items-center justify-between px-1 pb-1">
+			<!-- header: brand only -->
+			<div class="flex items-center px-1 pb-1">
 				<span class="text-sm font-semibold tracking-tight text-ink">wor</span>
-				<button
-					class="grid h-6 w-6 cursor-pointer place-items-center rounded-sm border-0 bg-transparent text-faint hover:bg-hover hover:text-ink"
-					type="button"
-					title="ปรับแต่ง panel"
-					aria-label="ปรับแต่ง panel"
-					aria-expanded={menu}
-					onclick={(e) => {
-						e.stopPropagation();
-						menu = !menu;
-					}}
-				>
-					<Ellipsis size={14} />
-				</button>
 			</div>
 			{#if sidebar.showChats}
 				<div class="mt-0.5 {head}">
@@ -267,16 +254,31 @@
 
 			{#if !anySection}
 				<p class="m-0 px-2 py-2 text-xs leading-relaxed text-faint">
-					ทุก section ถูกซ่อน — เปิดได้จากเมนู <Ellipsis size={11} class="inline align-[-1px]" /> บนหัว panel
+					ทุก section ถูกซ่อน — เปิดได้จากเมนู <Ellipsis size={11} class="inline align-[-1px]" /> ล่างสุดของ panel
 				</p>
 			{/if}
+
+			<!-- trigger at the end of the list, menu opens upward (Orca's pattern) -->
+			<button
+				class="mt-auto flex shrink-0 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted hover:bg-hover hover:text-ink"
+				type="button"
+				title="ปรับแต่ง panel"
+				aria-label="ปรับแต่ง panel"
+				aria-expanded={menu}
+				onclick={(e) => {
+					e.stopPropagation();
+					menu = !menu;
+				}}
+			>
+				<Ellipsis size={14} /> ปรับแต่ง panel
+			</button>
 		</aside>
 	{/if}
 
 	{#if menu}
-		<!-- popover anchored under the panel header, where its trigger lives -->
+		<!-- opens upward from the trigger at the end of the list -->
 		<div
-			class="absolute top-10 left-13 z-30 w-51 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
+			class="absolute bottom-11 left-13 z-30 w-51 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
 			role="menu"
 			tabindex="0"
 		>
