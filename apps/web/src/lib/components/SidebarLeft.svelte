@@ -122,7 +122,7 @@
 >
 	<!-- activity rail: always visible, selects the view -->
 	<nav
-		class="flex shrink-0 flex-col items-center gap-1 overflow-hidden border-r border-line py-2 transition-[width,opacity] duration-150 {narrow
+		class="flex shrink-0 flex-col items-center gap-1 border-r border-line py-2 transition-[width,opacity] {menu ? 'overflow-visible' : 'overflow-hidden'} duration-150 {narrow
 			? 'w-2 opacity-0'
 			: 'w-12'}"
 		aria-label="แถบกิจกรรม"
@@ -159,6 +159,67 @@
 			{/if}
 		{/each}
 
+		<!-- customise menu, anchored to its own button -->
+		<div class="relative">
+			<button
+				class="{railBtn}"
+				type="button"
+				title="ปรับแต่ง rail"
+				aria-label="ปรับแต่ง rail"
+				aria-expanded={menu}
+				onclick={(e) => {
+					e.stopPropagation();
+					menu = !menu;
+				}}
+			>
+				<Ellipsis size={18} />
+			</button>
+
+			{#if menu}
+				<div
+					class="absolute top-11 left-10 z-30 w-51 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
+					role="menu"
+					tabindex="0"
+				>
+					<p class="px-2 py-1 text-xs tracking-wide text-faint uppercase">แสดงใน rail</p>
+					<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showChats} onclick={() => setSidebar({ showChats: !sidebar.showChats })}>
+						<span class="flex items-center gap-2"><MessagesCircle size={14} /> แชท</span>
+						{#if sidebar.showChats}<span class="text-accent">✓</span>{/if}
+					</button>
+					<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showAgents} onclick={() => setSidebar({ showAgents: !sidebar.showAgents })}>
+						<span class="flex items-center gap-2"><Bot size={14} /> Agents</span>
+						{#if sidebar.showAgents}<span class="text-accent">✓</span>{/if}
+					</button>
+					<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showProjects} onclick={() => setSidebar({ showProjects: !sidebar.showProjects })}>
+						<span class="flex items-center gap-2"><FolderKanban size={14} /> โปรเจกต์</span>
+						{#if sidebar.showProjects}<span class="text-accent">✓</span>{/if}
+					</button>
+					<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showSkills} onclick={() => setSidebar({ showSkills: !sidebar.showSkills })}>
+						<span class="flex items-center gap-2"><Wrench size={14} /> Skills</span>
+						{#if sidebar.showSkills}<span class="text-accent">✓</span>{/if}
+					</button>
+					<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showPlugins} onclick={() => setSidebar({ showPlugins: !sidebar.showPlugins })}>
+						<span class="flex items-center gap-2"><Plug size={14} /> Plugins</span>
+						{#if sidebar.showPlugins}<span class="text-accent">✓</span>{/if}
+					</button>
+
+					<div class="my-1 h-px bg-line"></div>
+
+					<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.autoHide} onclick={() => setSidebar({ autoHide: !sidebar.autoHide })}>
+						<span class="flex items-center gap-2"><PanelLeft size={14} /> ซ่อน rail อัตโนมัติ</span>
+						{#if sidebar.autoHide}<span class="text-accent">✓</span>{/if}
+					</button>
+					<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.compact} onclick={() => setSidebar({ compact: !sidebar.compact })}>
+						<span class="flex items-center gap-2"><CircleSlash size={14} /> แบบกะทัดรัด</span>
+						{#if sidebar.compact}<span class="text-accent">✓</span>{/if}
+					</button>
+					<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitem" onclick={() => setSidebar({ autoHide: false, compact: false, showChats: true, showAgents: true, showProjects: true, showSkills: true, showPlugins: true })}>
+						<span>คืนค่าเริ่มต้น</span>
+					</button>
+				</div>
+			{/if}
+		</div>
+
 		<div class="flex-1"></div>
 
 		<div class="my-1 h-px w-5 bg-line"></div>
@@ -179,20 +240,6 @@
 
 		<button class="{railBtn}" type="button" title="ตั้งค่า" aria-label="ตั้งค่า" onclick={() => onSettings?.()}>
 			<Settings size={18} />
-		</button>
-
-		<button
-			class="{railBtn}"
-			type="button"
-			title="ปรับแต่ง rail"
-			aria-label="ปรับแต่ง rail"
-			aria-expanded={menu}
-			onclick={(e) => {
-				e.stopPropagation();
-				menu = !menu;
-			}}
-		>
-			<Ellipsis size={18} />
 		</button>
 	</nav>
 
@@ -300,50 +347,5 @@
 		</aside>
 	{/if}
 
-	{#if menu}
-		<div
-			class="absolute top-56 left-12 z-30 w-51 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
-			role="menu"
-			tabindex="0"
-		>
-			<p class="px-2 py-1 text-xs tracking-wide text-faint uppercase">แสดงใน rail</p>
-			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showChats} onclick={() => setSidebar({ showChats: !sidebar.showChats })}>
-				<span class="flex items-center gap-2"><MessagesCircle size={14} /> แชท</span>
-				{#if sidebar.showChats}<span class="text-accent">✓</span>{/if}
-			</button>
-			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showAgents} onclick={() => setSidebar({ showAgents: !sidebar.showAgents })}>
-				<span class="flex items-center gap-2"><Bot size={14} /> Agents</span>
-				{#if sidebar.showAgents}<span class="text-accent">✓</span>{/if}
-			</button>
-			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showProjects} onclick={() => setSidebar({ showProjects: !sidebar.showProjects })}>
-				<span class="flex items-center gap-2"><FolderKanban size={14} /> โปรเจกต์</span>
-				{#if sidebar.showProjects}<span class="text-accent">✓</span>{/if}
-			</button>
-			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showSkills} onclick={() => setSidebar({ showSkills: !sidebar.showSkills })}>
-				<span class="flex items-center gap-2"><Wrench size={14} /> Skills</span>
-				{#if sidebar.showSkills}<span class="text-accent">✓</span>{/if}
-			</button>
-			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showPlugins} onclick={() => setSidebar({ showPlugins: !sidebar.showPlugins })}>
-				<span class="flex items-center gap-2"><Plug size={14} /> Plugins</span>
-				{#if sidebar.showPlugins}<span class="text-accent">✓</span>{/if}
-			</button>
-
-			<div class="my-1 h-px bg-line"></div>
-
-			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.autoHide} onclick={() => setSidebar({ autoHide: !sidebar.autoHide })}>
-				<span class="flex items-center gap-2"><PanelLeft size={14} /> ซ่อน rail อัตโนมัติ</span>
-				{#if sidebar.autoHide}<span class="text-accent">✓</span>{/if}
-			</button>
-			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.compact} onclick={() => setSidebar({ compact: !sidebar.compact })}>
-				<span class="flex items-center gap-2"><CircleSlash size={14} /> แบบกะทัดรัด</span>
-				{#if sidebar.compact}<span class="text-accent">✓</span>{/if}
-			</button>
-			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitem" onclick={() => setSidebar({ autoHide: false, compact: false, showChats: true, showAgents: true, showProjects: true, showSkills: true, showPlugins: true })}>
-				<span>คืนค่าเริ่มต้น</span>
-			</button>
-		</div>
-	{/if}
 </div>
-
-
 
