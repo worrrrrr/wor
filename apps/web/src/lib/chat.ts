@@ -34,13 +34,23 @@ export function saveSettings(s: Settings): void {
  * Everything runs in the browser: the model talks to Ollama directly from the
  * page, no SvelteKit server route and no API key involved.
  */
-export function makeChat(s: Settings): Chat<UIMessage> {
+export function makeChat(
+	s: Settings,
+	options: { messages?: UIMessage[]; onFinish?: (messages: UIMessage[]) => void } = {}
+): Chat<UIMessage> {
 	const ollama = createOllama({ baseURL: s.baseUrl });
 	const agent = new ToolLoopAgent({
 		model: ollama(s.model),
 		instructions: s.instructions
 	});
-	return new Chat({ transport: new DirectChatTransport({ agent }) }) as Chat<UIMessage>;
+	const init = {
+		transport: new DirectChatTransport({ agent }),
+		messages: options.messages ?? [],
+		onFinish: options.onFinish ? ({ messages }: { messages: UIMessage[] }) => options.onFinish?.(messages) : undefined
+	};
+	// The SDK ties UI_MESSAGE to the transport's tool set (never/{}), which does not
+	// unify with the default UIMessage. The shapes are identical at runtime.
+	return new Chat(init as never) as Chat<UIMessage>;
 }
 
 /** Ollama exposes installed models on GET {baseUrl}/api/tags. */

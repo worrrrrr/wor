@@ -2,6 +2,7 @@
 	import { Chat, type UIMessage } from '@ai-sdk/svelte';
 	import { ArrowUp, Square, Sparkles } from '@lucide/svelte';
 	import { makeChat, messageText, type Settings } from '#lib/chat';
+	import { clearChat, loadChat, saveChat } from '#lib/persist';
 
 	type Props = { settings: Settings };
 	let { settings }: Props = $props();
@@ -20,10 +21,15 @@
 		'อธิบาย async/await ให้ฟังแบบง่าย'
 	];
 
-	function reset() {
+	function reset(fromUser = false) {
+		if (fromUser && (chat?.messages.length ?? 0) > 0) {
+			const ok = confirm('เริ่มแชทใหม่? บทสนทนานี้จะถูกลบออกจากเครื่อง');
+			if (!ok) return;
+			clearChat();
+		}
 		error = '';
 		draft = '';
-		chat = makeChat(settings);
+		chat = makeChat(settings, { messages: fromUser ? [] : loadChat(), onFinish: saveChat });
 	}
 
 	// rebuild the chat whenever the model, instructions or endpoint change
@@ -90,7 +96,7 @@
 				type="button"
 				title="เริ่มแชทใหม่"
 				aria-label="เริ่มแชทใหม่"
-				onclick={reset}
+				onclick={() => reset(true)}
 			>
 				<Sparkles size={16} />
 			</button>
@@ -240,3 +246,5 @@
 		color: var(--text-faint);
 	}
 </style>
+
+
