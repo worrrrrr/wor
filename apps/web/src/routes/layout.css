@@ -112,8 +112,8 @@
 
 	/* ---- layout metrics (measured, not guessed) -------------------------- */
 	--side-w: 236px;
-	--rail-w: 52px;
-	--right-w: 270px;
+	--rail-w: 48px;
+	--right-w: 320px;
 	--toggle-size: 32px;
 	--toggle-inset-x: 10px;
 	--toggle-inset-y: 12px;
@@ -643,3 +643,4 @@ button {
 		display: none;
 	}
 }
+

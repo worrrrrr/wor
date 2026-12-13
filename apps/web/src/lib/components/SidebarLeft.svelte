@@ -43,7 +43,7 @@
 
 	const railBtn = 'grid h-9 w-9 shrink-0 place-items-center rounded-md text-muted hover:bg-hover hover:text-ink';
 	const railActive = 'bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent';
-	const rowCls = 'flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted no-underline hover:bg-hover hover:text-ink hover:no-underline';
+	const rowCls = 'flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted no-underline hover:bg-hover hover:text-ink hover:no-underline';
 	const head = 'flex items-center justify-between px-2 py-1 text-xs tracking-wide text-faint uppercase';
 
 	const narrow = $derived(sidebar.autoHide && !hovered);
@@ -71,7 +71,7 @@
 	<nav
 		class="flex shrink-0 flex-col items-center gap-1 overflow-hidden py-2 transition-[width,opacity] duration-150 {narrow
 			? 'w-2 opacity-0'
-			: 'w-13'}"
+			: 'w-12'}"
 		aria-label="แถบเครื่องมือ"
 	>
 		<button
@@ -149,8 +149,8 @@
 	{#if open}
 		<aside
 			class="flex shrink-0 flex-col gap-1 overflow-y-auto {sidebar.compact ? 'p-1.5' : 'p-2'} {sidebar.compact
-				? 'w-44'
-				: 'w-53'}"
+				? 'w-52'
+				: 'w-65'}"
 			aria-label="แชทที่บันทึกไว้"
 		>
 			<!-- header: brand only -->
@@ -170,7 +170,7 @@
 						{#each app.chats.slice(0, 20) as chat (chat.id)}
 							<li class="group flex items-center gap-1 rounded-md hover:bg-hover">
 								<a
-									class="min-w-0 flex-1 truncate px-2 py-1.5 text-sm text-muted no-underline hover:no-underline {path ===
+									class="min-w-0 flex-1 truncate px-2 py-2 text-sm text-muted no-underline hover:no-underline {path ===
 									`/chat/${chat.id}`
 										? 'text-ink'
 										: ''}"
@@ -303,6 +303,9 @@
 		</div>
 	{/if}
 </div>
+
+
+
 
 
 

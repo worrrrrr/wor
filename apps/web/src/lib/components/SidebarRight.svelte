@@ -21,7 +21,7 @@
 
 {#if open}
 	<section
-		class="flex min-h-0 flex-col border-l border-line bg-panel {max ? 'flex-1' : 'w-67 shrink-0'}"
+		class="flex min-h-0 flex-col border-l border-line bg-panel {max ? 'flex-1' : 'w-80 shrink-0'}"
 		aria-label="ตั้งค่า"
 	>
 		<header class="flex h-11 items-center justify-between border-b border-line pr-2 pl-3">
@@ -117,3 +117,4 @@
 		<PanelRight size={16} />
 	</button>
 {/if}
+
