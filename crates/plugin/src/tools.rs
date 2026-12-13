@@ -17,6 +17,19 @@ impl Tool for CalcTool {
         "Exact arithmetic: + - * / ^, parentheses, fractions, decimals"
     }
 
+    fn parameters(&self) -> Option<serde_json::Value> {
+        Some(serde_json::json!({
+            "type": "object",
+            "properties": {
+                "expression": {
+                    "type": "string",
+                    "description": "Exact arithmetic expression, e.g. 1/3 + 1/6"
+                }
+            },
+            "required": ["expression"]
+        }))
+    }
+
     fn call(&self, args: &str) -> Result<String> {
         let expr = args.trim();
         if expr.is_empty() {
@@ -35,6 +48,19 @@ impl Tool for AstroTool {
 
     fn description(&self) -> &str {
         "astro sun <month> <day> | astro animal <year>"
+    }
+
+    fn parameters(&self) -> Option<serde_json::Value> {
+        Some(serde_json::json!({
+            "type": "object",
+            "properties": {
+                "args": {
+                    "type": "string",
+                    "description": "sun <month> <day> | animal <year> | chart <date> <time> <tz> <lat> <lon> | bazi <date> <time> <tz>"
+                }
+            },
+            "required": ["args"]
+        }))
     }
 
     fn call(&self, args: &str) -> Result<String> {
@@ -67,7 +93,9 @@ impl Tool for AstroTool {
                 let data = astro::positions::BirthData::parse(date, time, tz.parse()?, 0.0, 0.0)?;
                 astro::bazi::report(&data)
             }
-            _ => bail!("usage: astro sun <month> <day> | astro animal <year> | astro chart <date> <time> <tz> <lat> <lon> | astro bazi <date> <time> <tz>"),
+            _ => bail!(
+                "usage: astro sun <month> <day> | astro animal <year> | astro chart <date> <time> <tz> <lat> <lon> | astro bazi <date> <time> <tz>"
+            ),
         }
     }
 }
@@ -91,6 +119,19 @@ impl Tool for FactsTool {
 
     fn description(&self) -> &str {
         "facts lookup <relation> <query> [rev] | facts relations | facts subjects <relation>"
+    }
+
+    fn parameters(&self) -> Option<serde_json::Value> {
+        Some(serde_json::json!({
+            "type": "object",
+            "properties": {
+                "args": {
+                    "type": "string",
+                    "description": "lookup <relation> <query> [rev] | relations | subjects <relation>"
+                }
+            },
+            "required": ["args"]
+        }))
     }
 
     fn call(&self, args: &str) -> Result<String> {
@@ -153,6 +194,19 @@ impl Tool for NotesTool {
 
     fn description(&self) -> &str {
         "notes remember <key> <value> | recall <key> | forget <key> | search <query>"
+    }
+
+    fn parameters(&self) -> Option<serde_json::Value> {
+        Some(serde_json::json!({
+            "type": "object",
+            "properties": {
+                "args": {
+                    "type": "string",
+                    "description": "remember <key> <value> | recall <key> | forget <key> | search <query>"
+                }
+            },
+            "required": ["args"]
+        }))
     }
 
     fn call(&self, args: &str) -> Result<String> {
@@ -222,6 +276,19 @@ impl Tool for ShellTool {
         "Run one command inside the sandbox root (timeout + output cap). Off by default."
     }
 
+    fn parameters(&self) -> Option<serde_json::Value> {
+        Some(serde_json::json!({
+            "type": "object",
+            "properties": {
+                "command": {
+                    "type": "string",
+                    "description": "One shell command, run inside the sandbox root"
+                }
+            },
+            "required": ["command"]
+        }))
+    }
+
     fn call(&self, args: &str) -> Result<String> {
         let command = args.trim();
         if command.is_empty() {
@@ -266,7 +333,11 @@ impl CodeTool {
     }
 
     fn run_policy(&self, seconds: u64) -> Result<wor_sandbox::SandboxPolicy> {
-        wor_sandbox::SandboxPolicy::new(&self.root, std::time::Duration::from_secs(seconds.max(1)), 1 << 20)
+        wor_sandbox::SandboxPolicy::new(
+            &self.root,
+            std::time::Duration::from_secs(seconds.max(1)),
+            1 << 20,
+        )
     }
 
     fn run_command(&self, program: &str, args: &[&str], seconds: u64) -> Result<String> {
@@ -300,6 +371,19 @@ impl Tool for CodeTool {
 
     fn description(&self) -> &str {
         "code <language>|<source> for python, node, rust or shell (opt-in, sandboxed)"
+    }
+
+    fn parameters(&self) -> Option<serde_json::Value> {
+        Some(serde_json::json!({
+            "type": "object",
+            "properties": {
+                "args": {
+                    "type": "string",
+                    "description": "<language>|<source> where language is python, node, rust or shell"
+                }
+            },
+            "required": ["args"]
+        }))
     }
 
     fn call(&self, args: &str) -> Result<String> {

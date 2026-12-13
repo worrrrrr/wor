@@ -187,22 +187,47 @@ impl PersonalAgent {
         let mut messages = vec![ChatMessage::system(self.system_prompt(input))];
         messages.extend(self.history.iter().cloned());
         messages.push(ChatMessage::user(input));
+        let specs = self.tools.specs();
 
         for _ in 0..MAX_TOOL_STEPS {
-            let reply = match client.complete(&messages) {
-                Ok(reply) => reply,
+            let response = match client.complete_with_tools(&messages, &specs) {
+                Ok(response) => response,
                 Err(err) => return Ok(format!("ไม่ทราบคำตอบ (API error: {err})")),
             };
-            if let Some((name, args)) = parse_tool_line(&reply) {
+
+            // Primary path: the provider returns structured `tool_calls`. Every call in the
+            // response runs, then its output goes back as a `tool` message for the next turn.
+            if !response.tool_calls.is_empty() {
+                let calls = response.tool_calls.clone();
+                messages.push(ChatMessage::assistant_tools(
+                    response.content.clone(),
+                    calls.clone(),
+                ));
+                for call in calls {
+                    let args = crate::coding::parse_arguments(&call.arguments);
+                    let result = self
+                        .tools
+                        .call(&call.name, &args)
+                        .unwrap_or_else(|err| format!("ERROR: {err}"));
+                    messages.push(ChatMessage::tool_result(call.id, result));
+                }
+                continue;
+            }
+
+            // Fallback: providers without native tool support reply with the text protocol
+            // `TOOL <name> <args>`. Kept for local models and OpenAI-compatible servers that
+            // ignore the `tools` field; `complete_with_tools` falls back to `complete` there.
+            if let Some((name, args)) = parse_tool_line(&response.content) {
                 let result = self
                     .tools
                     .call(name, args)
                     .unwrap_or_else(|err| format!("ERROR: {err}"));
-                messages.push(ChatMessage::assistant(reply));
+                messages.push(ChatMessage::assistant(response.content));
                 messages.push(ChatMessage::user(format!("TOOL_RESULT: {result}")));
                 continue;
             }
-            return Ok(reply);
+
+            return Ok(response.content.trim().to_string());
         }
         Ok(format!("หยุดหลังจากใช้ tool ครบ {MAX_TOOL_STEPS} ขั้น"))
     }
@@ -218,7 +243,8 @@ impl PersonalAgent {
         let mut prompt = format!(
             "You are a local personal assistant. Be concise and honest. If you do not know, say so.\n\
              Available tools:\n{tools}\n\
-             To use a tool, reply with exactly one line: TOOL <name> <args>\n\
+             Prefer native tool calls; they carry structured arguments.\n\
+             Fallback only if the provider has no native tool support: reply with exactly one line: TOOL <name> <args>\n\
              Otherwise answer directly. Never invent tool results."
         );
         let context = self.notes.context(&self.user, input, 5);

@@ -173,12 +173,12 @@ Phase 0 ✅ → Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phas
 | 1 Plugin | ✅ | 4 tests, 5 tools |
 | 2 Agent | ✅ | CLI + history + transcript, 5 tests |
 | 3 Sandbox | ✅ | timeout/jail tests 3 |
-| 4 Client | ✅ | OpenAI client + text tool-call loop, tests |
+| 4 Client | ✅ | OpenAI client + native `tool_calls` + text fallback, tests |
 | 5 Memory | ✅ MVP | note context injection, tests |
 | 6 Eval | ✅ | 22/22 cases |
 | 7 TUI | ✅ MVP | `personal_tui` builds and opens |
 
-**ยังไม่ใช่ parity กับสินค้า commercial:** ต้องมี native tool-call APIs, ephemeris จริง, OS-level
+**ยังไม่ใช่ parity กับสินค้า commercial:** ต้องมี ephemeris จริง, OS-level
 sandbox, multi-user, cloud sync, และ evaluation ระดับพันเคส — แต่โครงนี้ต่อยอดได้โดยไม่รื้อ
 
 
@@ -192,12 +192,13 @@ sandbox, multi-user, cloud sync, และ evaluation ระดับพัน�
 | western chart | ✅ | 10 placements, whole-sign houses, aspects |
 | vedic chart | ✅ | sidereal, nakshatra, pada |
 | bazi four pillars | ✅ | 甲辰/庚午/庚戌/壬午 verified |
-| native tool-call API | ❌ | ยังใช้ text protocol `TOOL name args` |
+| native tool-call API | ✅ | `PersonalAgent::client_turn` ใช้ `complete_with_tools` + `ToolRegistry::specs`; `crates/agent/tests/native_tools.rs` 6 tests |
+| text protocol `TOOL name args` | ✅ fallback | ใช้เมื่อ provider ไม่คืน `tool_calls` (local model / OpenAI-compatible ที่ไม่รับ `tools`); tests เดิม |
 | human design | ❌ | ต้องมี gate wheel + ephemeris layer |
 
-**Native tool call** = provider ส่ง `tools` schema ไปกับ request แล้วได้ `tool_calls` เป็น JSON
-กลับมา (แทนการให้โมเดลพิมพ์ `TOOL ...` เอง) ข้อดีคือโครงสร้างแข็งแรงและ parse ง่าย
-ข้อเสียคือผูกกับ provider; text protocol ใช้ได้กับทุกโมเดล
+**Native tool call** = provider ส่ง `tools` schema (จาก `ToolRegistry::specs`) ไปกับ request แล้วได้ `tool_calls` เป็น JSON
+กลับมา แต่ละ call รันผ่าน `ToolRegistry::call` แล้วผลถูกส่งกลับเป็น `ChatMessage::tool_result`; error กลายเป็น `ERROR: <reason>`
+ข้อเสียคือผูกกับ provider; text protocol `TOOL <name> <args>` จึงยังเป็น fallback ไม่ได้ถูกลบ
 
 
 ## Coding harness (Phase A core)
@@ -211,7 +212,14 @@ sandbox, multi-user, cloud sync, และ evaluation ระดับพัน�
 - native tool-calls (OpenAI-compatible) + text fallback
 - end-to-end test: read → patch → run python test → pass
 
-ยังขาด: coding TUI, session resume, repo map/context compaction, LSP, MCP, desktop shell.
+| Capability | สถานะ | หลักฐาน |
+|---|---|---|
+| coding TUI | ✅ | `harness_tui` chat + tool trace + diff + approval |
+| session resume | ✅ | session JSONL + `--resume` |
+| repo map / context compaction | ✅ | `crates/agent/src/repo_map.rs`, tests |
+| LSP diagnostics | ✅ | `crates/plugin/src/lsp.rs`, rust-analyzer verified |
+| MCP tools | ✅ | `crates/plugin/src/mcp.rs`, echo server test |
+| desktop shell | ✅ | `apps/desktop` Tauri, verified window |
 
 
 ## Coding TUI + sessions
