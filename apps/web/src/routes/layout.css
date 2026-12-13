@@ -1,1 +1,518 @@
 @import 'tailwindcss';
+
+/* ============================================================================
+   Design tokens — 3 layers
+   1. primitive  : raw values, never used by components
+   2. semantic   : meaning, swapped per [data-theme]
+   3. component  : what a component reads (--bg, --panel, --line, --text, …)
+   Rule: components read layer 3 only. No hex outside this file.
+   ========================================================================== */
+
+:root {
+	/* ---- 1. primitive ---------------------------------------------------- */
+	--gray-1000: #07080a;
+	--gray-950: #0b0d10;
+	--gray-900: #11141a;
+	--gray-850: #161a21;
+	--gray-800: #1d222b;
+	--gray-700: #262c37;
+	--gray-600: #39414e;
+	--gray-500: #556072;
+	--gray-400: #78849a;
+	--gray-300: #a1abbd;
+	--gray-200: #c8cfdb;
+	--gray-100: #e6e9f0;
+	--gray-0: #ffffff;
+
+	--teal-300: #7ff0d5;
+	--teal-400: #45dcbc;
+	--teal-500: #16b894;
+	--teal-600: #0d8a6e;
+	--teal-700: #0a6653;
+
+	--red-300: #ffa5a5;
+	--red-400: #f87373;
+	--red-500: #e14b4b;
+	--red-600: #b53434;
+
+	--blue-300: #9dc4ff;
+	--blue-400: #6aa4ff;
+	--blue-500: #3d7fe0;
+
+	/* ---- typography ------------------------------------------------------ */
+	--font-sans:
+		'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Thai',
+		'Noto Sans', sans-serif;
+	--font-mono: ui-monospace, SFMono-Regular, 'JetBrains Mono', Consolas, monospace;
+
+	--text-2xs: 11px;
+	--text-xs: 12px;
+	--text-sm: 13px;
+	--text-base: 14px;
+	--text-md: 16px;
+	--text-lg: 18px;
+	--text-xl: 22px;
+
+	/* Thai needs room: body 1.65, tight UI labels 1.4 */
+	--leading-tight: 1.4;
+	--leading-normal: 1.65;
+	--weight-normal: 400;
+	--weight-medium: 500;
+	--weight-bold: 600;
+
+	/* ---- space / radius -------------------------------------------------- */
+	--space-1: 2px;
+	--space-2: 4px;
+	--space-3: 6px;
+	--space-4: 8px;
+	--space-5: 10px;
+	--space-6: 12px;
+	--space-7: 14px;
+	--space-8: 16px;
+	--space-9: 20px;
+	--space-10: 24px;
+	--space-11: 32px;
+
+	--radius-xs: 4px;
+	--radius-sm: 6px;
+	--radius-md: 8px;
+	--radius-lg: 12px;
+	--radius-xl: 16px;
+	--radius-pill: 999px;
+
+	/* ---- layout metrics (measured, not guessed) -------------------------- */
+	--side-w: 236px;
+	--rail-w: 52px;
+	--right-w: 270px;
+	--toggle-size: 32px;
+	--toggle-inset-x: 10px;
+	--toggle-inset-y: 12px;
+	--card-pad: 12px;
+	--card-gap: 8px;
+	--section-gap: 20px;
+
+	/* ---- motion ---------------------------------------------------------- */
+	--dur-fast: 120ms;
+	--dur-base: 180ms;
+	--ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+	/* ---- z-index --------------------------------------------------------- */
+	--z-base: 0;
+	--z-panel: 10;
+	--z-toggle: 20;
+	--z-menu: 30;
+	--z-overlay: 40;
+
+	/* ---- 2. semantic: dark (default) ------------------------------------ */
+	color-scheme: dark;
+
+	--surface-0: var(--gray-1000);
+	--surface-1: var(--gray-950);
+	--surface-2: var(--gray-900);
+	--surface-3: var(--gray-850);
+	--surface-hover: var(--gray-800);
+
+	--content-1: var(--gray-100);
+	--content-2: var(--gray-300);
+	--content-3: var(--gray-400);
+
+	--border-subtle: var(--gray-800);
+	--border-strong: var(--gray-700);
+
+	--accent: var(--teal-400);
+	--on-accent: var(--gray-1000);
+	--accent-soft: color-mix(in oklab, var(--teal-500) 22%, transparent);
+	--accent-hover: var(--teal-300);
+
+	--danger: var(--red-400);
+	--on-danger: var(--gray-1000);
+	--danger-soft: color-mix(in oklab, var(--red-500) 18%, transparent);
+
+	--info: var(--blue-400);
+	--overlay-soft: color-mix(in oklab, var(--gray-1000) 60%, transparent);
+	--focus-ring: var(--teal-400);
+
+	--shadow-1: 0 1px 2px color-mix(in oklab, var(--gray-1000) 60%, transparent);
+	--shadow-2: 0 8px 24px color-mix(in oklab, var(--gray-1000) 70%, transparent);
+	--shadow-3: 0 18px 48px color-mix(in oklab, var(--gray-1000) 78%, transparent);
+}
+
+/* light: override semantic only — primitives and metrics stay shared */
+:root[data-theme='light'] {
+	color-scheme: light;
+
+	--surface-0: var(--gray-0);
+	--surface-1: #f7f8fa;
+	--surface-2: #eef0f4;
+	--surface-3: var(--gray-100);
+	--surface-hover: #e4e8ee;
+
+	--content-1: var(--gray-900);
+	--content-2: var(--gray-600);
+	--content-3: var(--gray-500);
+
+	--border-subtle: #e2e6ec;
+	--border-strong: var(--gray-200);
+
+	--accent: var(--teal-600);
+	--on-accent: var(--gray-0);
+	--accent-soft: color-mix(in oklab, var(--teal-500) 14%, transparent);
+	--accent-hover: var(--teal-700);
+
+	--danger: var(--red-600);
+	--on-danger: var(--gray-0);
+	--danger-soft: color-mix(in oklab, var(--red-500) 12%, transparent);
+
+	--info: var(--blue-500);
+	--overlay-soft: color-mix(in oklab, var(--gray-900) 32%, transparent);
+	--focus-ring: var(--teal-600);
+
+	--shadow-1: 0 1px 2px color-mix(in oklab, var(--gray-900) 12%, transparent);
+	--shadow-2: 0 8px 24px color-mix(in oklab, var(--gray-900) 14%, transparent);
+	--shadow-3: 0 18px 48px color-mix(in oklab, var(--gray-900) 18%, transparent);
+}
+
+/* ---- 3. component aliases ---------------------------------------------- */
+:root {
+	--bg: var(--surface-1);
+	--panel: var(--surface-2);
+	--panel-raised: var(--surface-3);
+	--line: var(--border-subtle);
+	--line-strong: var(--border-strong);
+	--text: var(--content-1);
+	--text-muted: var(--content-2);
+	--text-faint: var(--content-3);
+}
+
+/* ============================================================================
+   Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font-sans);
+	font-size: var(--text-base);
+	line-height: var(--leading-normal);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	margin: 0;
+	line-height: var(--leading-tight);
+	font-weight: var(--weight-bold);
+}
+
+p {
+	margin: 0;
+}
+
+a {
+	color: var(--accent);
+	text-decoration: none;
+}
+a:hover {
+	color: var(--accent-hover);
+	text-decoration: underline;
+}
+
+code,
+pre,
+kbd {
+	font-family: var(--font-mono);
+	font-size: var(--text-sm);
+}
+
+::selection {
+	background: var(--accent-soft);
+	color: var(--text);
+}
+
+/* visible focus for keyboard users only */
+:focus-visible {
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
+	border-radius: var(--radius-xs);
+}
+
+/* thin scrollbars that follow the theme */
+* {
+	scrollbar-width: thin;
+	scrollbar-color: var(--border-strong) transparent;
+}
+*::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+	background: var(--border-strong);
+	border-radius: var(--radius-pill);
+	border: 2px solid transparent;
+	background-clip: content-box;
+}
+*::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+/* ============================================================================
+   Layout primitives
+   .shell = side | main | right, toggles pinned to the viewport, never to a
+   container that resizes (they must not move when panels open or close).
+   ========================================================================== */
+
+.shell {
+	display: grid;
+	grid-template-columns: var(--side-w) minmax(0, 1fr) var(--right-w);
+	height: 100dvh;
+	overflow: hidden;
+}
+
+.shell[data-left='closed'] {
+	grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--right-w);
+}
+
+.shell[data-right='closed'] {
+	grid-template-columns: var(--side-w) minmax(0, 1fr) 0;
+}
+
+.shell[data-left='closed'][data-right='closed'] {
+	grid-template-columns: var(--rail-w) minmax(0, 1fr) 0;
+}
+
+.side {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	background: var(--panel);
+	border-right: 1px solid var(--line);
+}
+
+.right {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	background: var(--panel);
+	border-left: 1px solid var(--line);
+}
+
+.main {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	min-height: 0;
+	background: var(--bg);
+}
+
+/* panel toggles: fixed, same size and inset on both sides */
+.toggle {
+	position: fixed;
+	top: var(--toggle-inset-y);
+	width: var(--toggle-size);
+	height: var(--toggle-size);
+	display: grid;
+	place-items: center;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: var(--radius-md);
+	background: transparent;
+	color: var(--text-muted);
+	z-index: var(--z-toggle);
+	transition:
+		background var(--dur-fast) var(--ease-out),
+		color var(--dur-fast) var(--ease-out);
+}
+.toggle:hover {
+	background: var(--surface-hover);
+	color: var(--text);
+}
+
+.toggle[data-side='left'] {
+	left: var(--toggle-inset-x);
+}
+.toggle[data-side='right'] {
+	right: var(--toggle-inset-x);
+}
+
+/* rows and cards */
+.row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-4);
+	padding: var(--card-pad);
+	border-radius: var(--radius-md);
+	color: var(--text-muted);
+	cursor: pointer;
+}
+.row:hover {
+	background: var(--surface-hover);
+	color: var(--text);
+}
+.row[aria-current='true'] {
+	background: var(--surface-3);
+	color: var(--text);
+}
+.row .label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.row .meta {
+	margin-left: auto;
+	color: var(--text-faint);
+	font-size: var(--text-xs);
+}
+
+/* empty state: heading + one line + example actions, grouped and centered */
+.empty {
+	display: grid;
+	place-content: center;
+	gap: var(--section-gap);
+	padding: var(--space-11) var(--space-10);
+	margin: auto;
+	max-width: 640px;
+	text-align: center;
+}
+.empty h1 {
+	font-size: var(--text-xl);
+}
+.empty p {
+	color: var(--text-muted);
+	font-size: var(--text-md);
+}
+.empty .examples {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--card-gap);
+	justify-content: center;
+}
+
+/* pill composer pinned to the bottom of main */
+.composer {
+	margin-top: auto;
+	padding: var(--space-6) var(--space-10) var(--space-10);
+}
+.composer-inner {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: end;
+	gap: var(--space-4);
+	width: 100%;
+	max-width: 720px;
+	margin: 0 auto;
+	padding: var(--space-5);
+	background: var(--panel-raised);
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-1);
+}
+.composer textarea {
+	width: 100%;
+	min-height: 24px;
+	max-height: 180px;
+	resize: none;
+	border: 0;
+	outline: none;
+	background: transparent;
+	color: var(--text);
+	font: inherit;
+	line-height: var(--leading-normal);
+}
+.composer textarea::placeholder {
+	color: var(--text-faint);
+}
+
+/* buttons */
+button {
+	font: inherit;
+}
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-4);
+	padding: var(--space-4) var(--space-6);
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius-md);
+	background: var(--panel-raised);
+	color: var(--text);
+	cursor: pointer;
+	transition: background var(--dur-fast) var(--ease-out);
+}
+.btn:hover {
+	background: var(--surface-hover);
+}
+.btn[data-variant='accent'] {
+	background: var(--accent);
+	color: var(--on-accent);
+	border-color: transparent;
+}
+.btn[data-variant='accent']:hover {
+	background: var(--accent-hover);
+}
+.btn[data-variant='ghost'] {
+	background: transparent;
+	border-color: transparent;
+	color: var(--text-muted);
+}
+.btn[data-variant='danger'] {
+	background: var(--danger);
+	color: var(--on-danger);
+	border-color: transparent;
+}
+.btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* narrow screens: hide both panels AND their toggles together, so no dead button */
+@media (max-width: 1024px) {
+	.shell,
+	.shell[data-left='closed'],
+	.shell[data-right='closed'] {
+		grid-template-columns: var(--rail-w) minmax(0, 1fr) 0;
+	}
+	.right,
+	.toggle[data-side='right'] {
+		display: none;
+	}
+}
+
+@media (max-width: 720px) {
+	.shell,
+	.shell[data-left='closed'] {
+		grid-template-columns: 0 minmax(0, 1fr) 0;
+	}
+	.side,
+	.toggle[data-side='left'] {
+		display: none;
+	}
+	.composer {
+		padding: var(--space-4) var(--space-5) var(--space-6);
+	}
+}
+
+/* respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}
