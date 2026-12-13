@@ -29,11 +29,13 @@
 
 	let { open = $bindable(true), onSettings }: { open?: boolean; onSettings?: () => void } = $props();
 
-	const nav = [
-		{ icon: MessagesCircle, href: '/chat', label: 'แชท' },
-		{ icon: Bot, href: '/agent', label: 'Agents' },
-		{ icon: FolderKanban, href: '/project', label: 'โปรเจกต์' }
-	];
+	const nav = $derived([
+		...(sidebar.showChats ? [{ icon: MessagesCircle, href: '/chat', label: 'แชท' }] : []),
+		...(sidebar.showAgents ? [{ icon: Bot, href: '/agent', label: 'Agents' }] : []),
+		...(sidebar.showProjects ? [{ icon: FolderKanban, href: '/project', label: 'โปรเจกต์' }] : []),
+		...(sidebar.showSkills ? [{ icon: Wrench, href: '/skill', label: 'Skills' }] : []),
+		...(sidebar.showPlugins ? [{ icon: Plug, href: '/plugin', label: 'Plugins' }] : [])
+	]);
 
 	const path = $derived(page.url.pathname);
 	let menu = $state(false);
@@ -196,23 +198,6 @@
 				{/if}
 			{/if}
 
-			{#if sidebar.showProjects}
-				<div class="mt-2 {head}">
-					<span>โปรเจกต์</span>
-					<span class="tabular-nums">{app.projects.length}</span>
-				</div>
-				{#if app.projects.length === 0}
-					<p class="m-0 px-2 text-xs text-faint">ยังไม่มีโปรเจกต์</p>
-				{:else}
-					{#each app.projects.slice(0, 8) as project (project.id)}
-						<a class="{rowCls} {path === `/project/${project.id}` ? 'bg-accent-soft text-ink' : ''}" href={`/project/${project.id}`}>
-							<FolderKanban size={13} class="shrink-0" />
-							<span class="truncate">{project.name}</span>
-						</a>
-					{/each}
-				{/if}
-			{/if}
-
 			{#if sidebar.showAgents}
 				<div class="mt-2 {head}">
 					<span>Agents</span>
@@ -225,6 +210,23 @@
 						<a class="{rowCls} {path === `/agent/${agent.id}` ? 'bg-accent-soft text-ink' : ''}" href={`/agent/${agent.id}`}>
 							<Bot size={13} class="shrink-0" />
 							<span class="truncate">{agent.name}</span>
+						</a>
+					{/each}
+				{/if}
+			{/if}
+
+			{#if sidebar.showProjects}
+				<div class="mt-2 {head}">
+					<span>โปรเจกต์</span>
+					<span class="tabular-nums">{app.projects.length}</span>
+				</div>
+				{#if app.projects.length === 0}
+					<p class="m-0 px-2 text-xs text-faint">ยังไม่มีโปรเจกต์</p>
+				{:else}
+					{#each app.projects.slice(0, 8) as project (project.id)}
+						<a class="{rowCls} {path === `/project/${project.id}` ? 'bg-accent-soft text-ink' : ''}" href={`/project/${project.id}`}>
+							<FolderKanban size={13} class="shrink-0" />
+							<span class="truncate">{project.name}</span>
 						</a>
 					{/each}
 				{/if}
@@ -268,7 +270,7 @@
 
 			{#if !anySection}
 				<p class="m-0 px-2 py-2 text-xs leading-relaxed text-faint">
-					ทุก section ถูกซ่อน — เปิดได้จากปุ่ม ... ใน rail
+					ทุกอันถูกซ่อน — เปิดกลับได้จากปุ่ม ⋯ ใน rail
 				</p>
 			{/if}
 		</aside>
@@ -281,10 +283,14 @@
 			role="menu"
 			tabindex="0"
 		>
-			<p class="px-2 py-1 text-xs tracking-wide text-faint uppercase">แสดงใน panel</p>
+			<p class="px-2 py-1 text-xs tracking-wide text-faint uppercase">แสดงใน rail</p>
 			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showChats} onclick={() => setSidebar({ showChats: !sidebar.showChats })}>
 				<span class="flex items-center gap-2"><MessagesCircle size={14} /> แชท</span>
 				{#if sidebar.showChats}<span class="text-accent">✓</span>{/if}
+			</button>
+			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showAgents} onclick={() => setSidebar({ showAgents: !sidebar.showAgents })}>
+				<span class="flex items-center gap-2"><Bot size={14} /> Agents</span>
+				{#if sidebar.showAgents}<span class="text-accent">✓</span>{/if}
 			</button>
 			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showProjects} onclick={() => setSidebar({ showProjects: !sidebar.showProjects })}>
 				<span class="flex items-center gap-2"><FolderKanban size={14} /> โปรเจกต์</span>
@@ -298,10 +304,6 @@
 				<span class="flex items-center gap-2"><Plug size={14} /> Plugins</span>
 				{#if sidebar.showPlugins}<span class="text-accent">✓</span>{/if}
 			</button>
-			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showAgents} onclick={() => setSidebar({ showAgents: !sidebar.showAgents })}>
-				<span class="flex items-center gap-2"><Bot size={14} /> Agents</span>
-				{#if sidebar.showAgents}<span class="text-accent">✓</span>{/if}
-			</button>
 
 			<div class="my-1 h-px bg-line"></div>
 
@@ -313,12 +315,13 @@
 				<span class="flex items-center gap-2"><CircleSlash size={14} /> แบบกะทัดรัด</span>
 				{#if sidebar.compact}<span class="text-accent">✓</span>{/if}
 			</button>
-			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitem" onclick={() => setSidebar({ autoHide: false, compact: false, showChats: true, showProjects: true, showAgents: true })}>
+			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitem" onclick={() => setSidebar({ autoHide: false, compact: false, showChats: true, showAgents: true, showProjects: true, showSkills: true, showPlugins: true })}>
 				<span>คืนค่าเริ่มต้น</span>
 			</button>
 		</div>
 	{/if}
 </div>
+
 
 
 
