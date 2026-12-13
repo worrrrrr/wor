@@ -22,7 +22,7 @@ WOR is a Rust workspace for building composable tools, engines, and applications
 | Component | Current state |
 | --- | --- |
 | Rust workspace | Set up |
-| `wor-cli` | Calc commands plus an interactive ratatui workbench (`wor-cli tui`) |
+| `wor-cli` | Calc commands plus an interactive ratatui workbench (`wor-cli tui`) and a read-only tool-calling agent (`wor-cli agent ask`) |
 | `wor-server` | Local HTTP API (axum) with SSE streams, agents/conversations/messages/settings, and Demo/Ollama provider execution |
 | `wor-web` | SvelteKit Web workbench (`apps/web`) using the Rust API; built SPA served by `wor-server` |
 | `wor-desktop` | Native eframe/egui workbench: agent/conversation/chat UI, streaming, cancellation, and shared persistence |
@@ -121,6 +121,19 @@ cargo run -p wor-cli -- solve "x^2 - 5*x + 6 = 0" x
 ```
 
 Quote expressions that contain spaces. Usage errors exit with status 2 and calculation errors with status 1.
+
+Ask the agent core one question over an OpenAI-compatible endpoint:
+
+```sh
+export WOR_API_KEY=...            # required
+cargo run -p wor-cli -- agent ask "what is in README.md?"
+cargo run -p wor-cli -- agent ask "summarise the plan" --model deepseek-flash --max-steps 4
+```
+
+The agent uses `WOR_BASE_URL` (default `https://api.deepseek.com/v1`) and
+`WOR_MODEL` (default `deepseek-flash`); `--base-url` and `--model` override
+them. Its only tools are `read_file`, `list_dir`, and `now`, confined to the
+directory it runs in. A missing `WOR_API_KEY` prints one line and exits 1.
 
 Launch the interactive terminal workbench:
 
@@ -235,6 +248,7 @@ Run from the repository root:
 | `cargo fmt --all -- --check` | Check Rust formatting |
 | `cargo fmt --all` | Format Rust source files |
 | `cargo run -p wor-cli -- eval "2+2"` | Run a non-interactive calc command |
+| `cargo run -p wor-cli -- agent ask "hi"` | Run one agent loop (requires `WOR_API_KEY`) |
 | `cargo run -p wor-cli -- tui` | Launch the interactive terminal workbench |
 | `cargo run -p wor-desktop` | Launch the native desktop workbench |
 | `cargo run -p wor-server` | Launch the HTTP API and serve the built Web app |

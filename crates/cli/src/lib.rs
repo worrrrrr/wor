@@ -7,6 +7,7 @@
 use std::collections::HashMap;
 use std::fmt;
 
+use wor_agent::{Agent, AgentError, Config, OpenAiTransport, ToolSet};
 use wor_calc::{MathError, Root, differentiate, parse_expression, solve_equation};
 
 pub mod tui;
@@ -19,6 +20,7 @@ Usage:
   wor-cli eval <expression> [name=value ...]
   wor-cli diff <expression> <variable>
   wor-cli solve <equation> <variable>
+  wor-cli agent ask <prompt> [--model <name>] [--base-url <url>] [--max-steps <n>]
   wor-cli tui
   wor-cli help
   wor-cli --version
@@ -27,10 +29,22 @@ Examples:
   wor-cli eval \"2 + 3 * x^2\" x=2
   wor-cli diff \"x^3 + 2*x\" x
   wor-cli solve \"x^2 - 5*x + 6 = 0\" x
+  wor-cli agent ask \"what is in README.md?\"
 
 Quote expressions that contain spaces. Assignments such as `x=2` give a
 variable a numeric value for `eval`. Constants `pi` and `e` are built in and
-cannot be assigned.";
+cannot be assigned.
+
+`agent ask` calls an OpenAI-compatible endpoint using WOR_API_KEY,
+WOR_BASE_URL (default https://api.deepseek.com/v1), and WOR_MODEL (default
+deepseek-flash), with read-only tools confined to the current directory.";
+
+/// System prompt used by `agent ask`.
+pub const AGENT_SYSTEM_PROMPT: &str = "\
+You are wor, a local assistant. Use the provided read-only tools when you need
+facts from the workspace: read files and list directories instead of guessing.
+You cannot write files, run commands, or reach the network. Keep answers short
+and say plainly when something is unknown.";
 
 /// A parsed, still-unexecuted CLI invocation.
 #[derive(Debug, Clone, PartialEq)]
@@ -47,6 +61,13 @@ pub enum Command {
     },
     /// Solve a polynomial equation for one variable.
     Solve { equation: String, variable: String },
+    /// Run one agent loop and print the final answer.
+    Agent {
+        prompt: String,
+        model: Option<String>,
+        base_url: Option<String>,
+        max_steps: Option<usize>,
+    },
     /// Print usage text.
     Help,
     /// Print the package version.
@@ -60,6 +81,8 @@ pub enum CliError {
     Usage(String),
     /// A calculation failed. The process should exit with status 1.
     Math(MathError),
+    /// The agent run failed. The process should exit with status 1.
+    Agent(AgentError),
 }
 
 impl fmt::Display for CliError {
@@ -67,6 +90,7 @@ impl fmt::Display for CliError {
         match self {
             Self::Usage(message) => write!(f, "{message}\n\n{USAGE}"),
             Self::Math(error) => write!(f, "error: {error}"),
+            Self::Agent(error) => write!(f, "error: {error}"),
         }
     }
 }
@@ -76,6 +100,12 @@ impl std::error::Error for CliError {}
 impl From<MathError> for CliError {
     fn from(error: MathError) -> Self {
         Self::Math(error)
+    }
+}
+
+impl From<AgentError> for CliError {
+    fn from(error: AgentError) -> Self {
+        Self::Agent(error)
     }
 }
 
@@ -122,6 +152,7 @@ impl Command {
                 validate_variable(&variable)?;
                 Ok(Self::Solve { equation, variable })
             }
+            "agent" => parse_agent(args),
             "help" | "-h" | "--help" => {
                 reject_extra(args, "help")?;
                 Ok(Self::Help)
@@ -160,6 +191,33 @@ impl Command {
                     &solution.roots,
                 ))
             }
+            Self::Agent {
+                prompt,
+                model,
+                base_url,
+                max_steps,
+            } => {
+                let config = Config::from_env()?.with_overrides(model, base_url, max_steps)?;
+                let transport = OpenAiTransport::new(&config);
+                let tools = ToolSet::builtin(
+                    std::env::current_dir()
+                        .map_err(|error| AgentError::Input(error.to_string()))?,
+                );
+                let agent = Agent::new(&transport, &tools, &config.model, config.max_steps)?;
+                let outcome = wor_agent::block_on(agent.run(AGENT_SYSTEM_PROMPT, &prompt))??;
+                if !outcome.step_limit_hit {
+                    return Ok(outcome.text);
+                }
+                let mut output = outcome.text;
+                if !output.is_empty() {
+                    output.push('\n');
+                }
+                output.push_str(&format!(
+                    "[step limit reached after {} model calls]",
+                    config.max_steps
+                ));
+                Ok(output)
+            }
             Self::Help => Ok(USAGE.to_string()),
             Self::Version => Ok(format!("wor-cli {}", env!("CARGO_PKG_VERSION"))),
         }
@@ -168,6 +226,68 @@ impl Command {
     fn usage(message: impl Into<String>) -> CliError {
         CliError::Usage(message.into())
     }
+}
+
+/// Parse `agent ask <prompt>` with optional overrides.
+fn parse_agent(mut args: impl Iterator<Item = String>) -> Result<Command, CliError> {
+    match args.next().as_deref() {
+        Some("ask") => {}
+        Some(other) => {
+            return Err(CliError::Usage(format!(
+                "unknown agent command `{other}`; try `agent ask <prompt>`"
+            )));
+        }
+        None => {
+            return Err(CliError::Usage(
+                "agent needs a subcommand; try `agent ask <prompt>`".into(),
+            ));
+        }
+    }
+
+    let mut prompt = None;
+    let mut model = None;
+    let mut base_url = None;
+    let mut max_steps = None;
+    while let Some(argument) = args.next() {
+        match argument.as_str() {
+            "--model" => model = Some(flag_value(&mut args, "--model")?),
+            "--base-url" => base_url = Some(flag_value(&mut args, "--base-url")?),
+            "--max-steps" => {
+                let value = flag_value(&mut args, "--max-steps")?;
+                let steps = value
+                    .parse::<usize>()
+                    .map_err(|_| CliError::Usage(format!("`{value}` is not a step count")))?;
+                if steps == 0 {
+                    return Err(CliError::Usage("--max-steps must be at least 1".into()));
+                }
+                max_steps = Some(steps);
+            }
+            flag if flag.starts_with("--") => {
+                return Err(CliError::Usage(format!(
+                    "unknown option `{flag}` for `agent ask`"
+                )));
+            }
+            _ => {
+                if prompt.replace(argument).is_some() {
+                    return Err(CliError::Usage(
+                        "agent ask takes one prompt; quote it as a single argument".into(),
+                    ));
+                }
+            }
+        }
+    }
+
+    Ok(Command::Agent {
+        prompt: prompt.ok_or_else(|| CliError::Usage("agent ask needs a prompt".into()))?,
+        model,
+        base_url,
+        max_steps,
+    })
+}
+
+fn flag_value(args: &mut impl Iterator<Item = String>, flag: &str) -> Result<String, CliError> {
+    args.next()
+        .ok_or_else(|| CliError::Usage(format!("{flag} needs a value")))
 }
 
 /// Parse `name=value` assignments for `eval`.
@@ -388,6 +508,64 @@ mod tests {
     fn formats_version() {
         let output = Command::parse(args(&["--version"])).unwrap().run().unwrap();
         assert_eq!(output, format!("wor-cli {}", env!("CARGO_PKG_VERSION")));
+    }
+
+    #[test]
+    fn parses_agent_ask_with_overrides() {
+        let command = Command::parse(args(&[
+            "agent",
+            "ask",
+            "what is in README?",
+            "--model",
+            "deepseek-flash",
+            "--base-url",
+            "http://127.0.0.1:11434/v1",
+            "--max-steps",
+            "3",
+        ]))
+        .unwrap();
+        assert_eq!(
+            command,
+            Command::Agent {
+                prompt: "what is in README?".into(),
+                model: Some("deepseek-flash".into()),
+                base_url: Some("http://127.0.0.1:11434/v1".into()),
+                max_steps: Some(3),
+            }
+        );
+    }
+
+    #[test]
+    fn agent_ask_defaults_come_from_the_agent_crate() {
+        let command = Command::parse(args(&["agent", "ask", "hi"])).unwrap();
+        assert_eq!(
+            command,
+            Command::Agent {
+                prompt: "hi".into(),
+                model: None,
+                base_url: None,
+                max_steps: None,
+            }
+        );
+    }
+
+    #[test]
+    fn rejects_bad_agent_invocations() {
+        for argv in [
+            vec!["agent"],
+            vec!["agent", "run", "hi"],
+            vec!["agent", "ask"],
+            vec!["agent", "ask", "hi", "extra"],
+            vec!["agent", "ask", "hi", "--max-steps", "0"],
+            vec!["agent", "ask", "hi", "--max-steps", "many"],
+            vec!["agent", "ask", "hi", "--model"],
+            vec!["agent", "ask", "hi", "--wat"],
+        ] {
+            assert!(
+                Command::parse(args(&argv)).is_err(),
+                "expected a usage error for {argv:?}"
+            );
+        }
     }
 
     #[test]

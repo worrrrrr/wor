@@ -25,7 +25,7 @@ fn main() -> ExitCode {
             eprintln!("{error}");
             match error {
                 wor_cli::CliError::Usage(_) => ExitCode::from(2),
-                wor_cli::CliError::Math(_) => ExitCode::FAILURE,
+                wor_cli::CliError::Math(_) | wor_cli::CliError::Agent(_) => ExitCode::FAILURE,
             }
         }
     }
