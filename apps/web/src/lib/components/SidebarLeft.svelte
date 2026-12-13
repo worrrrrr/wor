@@ -1,7 +1,10 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import {
 		Bot,
+		CircleSlash,
+		Ellipsis,
 		FolderKanban,
 		MessagesCircle,
 		Moon,
@@ -11,7 +14,7 @@
 		Sun,
 		Trash
 	} from '@lucide/svelte';
-	import { app, removeChat, toggleTheme } from '#lib/app-state.svelte';
+	import { app, removeChat, sidebar, setSidebar, toggleTheme } from '#lib/app-state.svelte';
 	import { deleteChat } from '#lib/entities';
 
 	let { open = $bindable(true), onSettings }: { open?: boolean; onSettings?: () => void } = $props();
@@ -23,20 +26,43 @@
 	];
 
 	const path = $derived(page.url.pathname);
+	let menu = $state(false);
+	let hovered = $state(false);
 
-	const railBtn =
-		'grid h-9 w-9 place-items-center rounded-md text-muted hover:bg-hover hover:text-ink';
+	const railBtn = 'grid h-9 w-9 shrink-0 place-items-center rounded-md text-muted hover:bg-hover hover:text-ink';
 	const railActive = 'bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent';
+	const rowCls = 'flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted no-underline hover:bg-hover hover:text-ink hover:no-underline';
+	const head = 'flex items-center justify-between px-2 py-1 text-xs tracking-wide text-faint uppercase';
+
+	const narrow = $derived(sidebar.autoHide && !hovered);
+	const anySection = $derived(sidebar.showChats || sidebar.showProjects || sidebar.showAgents);
 
 	function drop(id: string, title: string) {
 		if (!confirm(`ลบแชท "${title}"?`)) return;
 		deleteChat(id);
 		removeChat(id);
 	}
+
+	onMount(() => {
+		const close = () => (menu = false);
+		window.addEventListener('click', close);
+		return () => window.removeEventListener('click', close);
+	});
 </script>
 
-<div class="flex h-full min-h-0 border-r border-line bg-panel">
-	<nav class="flex w-13 shrink-0 flex-col items-center gap-1 py-2" aria-label="แถบเครื่องมือ">
+<div
+	class="relative flex h-full min-h-0 border-r border-line bg-panel"
+	onmouseenter={() => (hovered = true)}
+	onmouseleave={() => (hovered = false)}
+	role="presentation"
+>
+	<!-- rail: shrinks to a 8px strip when auto-hide is on and the mouse is away -->
+	<nav
+		class="flex shrink-0 flex-col items-center gap-1 overflow-hidden py-2 transition-[width,opacity] duration-150 {narrow
+			? 'w-2 opacity-0'
+			: 'w-13'}"
+		aria-label="แถบเครื่องมือ"
+	>
 		<button
 			class="{railBtn} cursor-pointer border-0 bg-transparent"
 			type="button"
@@ -91,47 +117,144 @@
 		>
 			<Settings size={18} />
 		</button>
+
+		<button
+			class="{railBtn} cursor-pointer border-0 bg-transparent"
+			type="button"
+			title="ปรับแต่ง sidebar"
+			aria-label="ปรับแต่ง sidebar"
+			aria-expanded={menu}
+			onclick={(e) => {
+				e.stopPropagation();
+				menu = !menu;
+			}}
+		>
+			<Ellipsis size={18} />
+		</button>
 	</nav>
 
 	{#if open}
-		<aside class="flex w-53 shrink-0 flex-col gap-1 overflow-y-auto p-2" aria-label="แชทที่บันทึกไว้">
-			<header class="flex items-center justify-between px-2 py-1 text-xs tracking-wide text-faint uppercase">
-				<span>แชท</span>
-				<span class="tabular-nums">{app.chats.length}</span>
-			</header>
+		<aside
+			class="flex shrink-0 flex-col gap-1 overflow-y-auto {sidebar.compact ? 'p-1.5' : 'p-2'} {sidebar.compact
+				? 'w-44'
+				: 'w-53'}"
+			aria-label="แชทที่บันทึกไว้"
+		>
+			{#if sidebar.showChats}
+				<div class="mt-0.5 {head}">
+					<span>แชท</span>
+					<span class="tabular-nums">{app.chats.length}</span>
+				</div>
+				{#if app.chats.length === 0}
+					<p class="m-0 px-2 py-1 text-xs leading-relaxed text-faint break-words [overflow-wrap:anywhere]">
+						ส่งข้อความแรกแล้วแชทจะมาอยู่ที่นี่
+					</p>
+				{:else}
+					<ul class="m-0 grid list-none gap-0.5 p-0">
+						{#each app.chats.slice(0, 20) as chat (chat.id)}
+							<li class="group flex items-center gap-1 rounded-md hover:bg-hover">
+								<a
+									class="min-w-0 flex-1 truncate px-2 py-1.5 text-sm text-muted no-underline hover:no-underline {path ===
+									`/chat/${chat.id}`
+										? 'text-ink'
+										: ''}"
+									href={`/chat/${chat.id}`}
+									aria-current={path === `/chat/${chat.id}` ? 'page' : undefined}
+								>
+									{chat.title}
+								</a>
+								<button
+									class="mr-1 grid h-6 w-6 cursor-pointer place-items-center rounded-sm border-0 bg-transparent text-faint opacity-0 group-hover:opacity-100 hover:bg-danger-soft hover:text-danger"
+									type="button"
+									title="ลบแชท"
+									aria-label={`ลบ ${chat.title}`}
+									onclick={() => drop(chat.id, chat.title)}
+								>
+									<Trash size={12} />
+								</button>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			{/if}
 
-			{#if app.chats.length === 0}
-				<p class="m-0 px-2 py-1 text-xs leading-relaxed text-faint break-words [overflow-wrap:anywhere]">
-					ส่งข้อความแรกแล้วแชทจะมาอยู่ที่นี่
-				</p>
-			{:else}
-				<ul class="m-0 grid list-none gap-0.5 p-0">
-					{#each app.chats as chat (chat.id)}
-						<li class="group flex items-center gap-1 rounded-md hover:bg-hover">
-							<a
-								class="grid min-w-0 flex-1 gap-px px-2 py-1.5 text-sm text-muted no-underline hover:no-underline"
-								href={`/chat/${chat.id}`}
-								aria-current={path === `/chat/${chat.id}` ? 'page' : undefined}
-							>
-								<span class="truncate">{chat.title}</span>
-								<span class="text-[11px] text-faint">
-									{new Date(chat.updatedAt).toLocaleDateString('th-TH')}
-								</span>
-							</a>
-							<button
-								class="mr-1 grid h-6 w-6 cursor-pointer place-items-center rounded-sm border-0 bg-transparent text-faint opacity-0 group-hover:opacity-100 hover:bg-danger-soft hover:text-danger"
-								type="button"
-								title="ลบแชท"
-								aria-label={`ลบ ${chat.title}`}
-								onclick={() => drop(chat.id, chat.title)}
-							>
-								<Trash size={12} />
-							</button>
-						</li>
+			{#if sidebar.showProjects}
+				<div class="mt-2 {head}">
+					<span>โปรเจกต์</span>
+					<span class="tabular-nums">{app.projects.length}</span>
+				</div>
+				{#if app.projects.length === 0}
+					<p class="m-0 px-2 text-xs text-faint">ยังไม่มีโปรเจกต์</p>
+				{:else}
+					{#each app.projects.slice(0, 8) as project (project.id)}
+						<a class="{rowCls} {path === `/project/${project.id}` ? 'bg-accent-soft text-ink' : ''}" href={`/project/${project.id}`}>
+							<FolderKanban size={13} class="shrink-0" />
+							<span class="truncate">{project.name}</span>
+						</a>
 					{/each}
-				</ul>
+				{/if}
+			{/if}
+
+			{#if sidebar.showAgents}
+				<div class="mt-2 {head}">
+					<span>Agents</span>
+					<span class="tabular-nums">{app.agents.length}</span>
+				</div>
+				{#if app.agents.length === 0}
+					<p class="m-0 px-2 text-xs text-faint">ยังไม่มี agent</p>
+				{:else}
+					{#each app.agents.slice(0, 8) as agent (agent.id)}
+						<a class="{rowCls} {path === `/agent/${agent.id}` ? 'bg-accent-soft text-ink' : ''}" href={`/agent/${agent.id}`}>
+							<Bot size={13} class="shrink-0" />
+							<span class="truncate">{agent.name}</span>
+						</a>
+					{/each}
+				{/if}
+			{/if}
+
+			{#if !anySection}
+				<p class="m-0 px-2 py-2 text-xs leading-relaxed text-faint">
+					ทุก section ถูกซ่อน — เปิดได้จากเมนู <Ellipsis size={11} class="inline align-[-1px]" /> ล่างสุดของ rail
+				</p>
 			{/if}
 		</aside>
+	{/if}
+
+	{#if menu}
+		<!-- popover: same idea as Orca's rail menu -->
+		<div
+			class="absolute bottom-2 left-14 z-30 w-56 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
+			role="menu"
+			tabindex="0"
+		>
+			<p class="px-2 py-1 text-xs tracking-wide text-faint uppercase">แสดงใน panel</p>
+			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showChats} onclick={() => setSidebar({ showChats: !sidebar.showChats })}>
+				<span class="flex items-center gap-2"><MessagesCircle size={14} /> แชท</span>
+				{#if sidebar.showChats}<span class="text-accent">✓</span>{/if}
+			</button>
+			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showProjects} onclick={() => setSidebar({ showProjects: !sidebar.showProjects })}>
+				<span class="flex items-center gap-2"><FolderKanban size={14} /> โปรเจกต์</span>
+				{#if sidebar.showProjects}<span class="text-accent">✓</span>{/if}
+			</button>
+			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showAgents} onclick={() => setSidebar({ showAgents: !sidebar.showAgents })}>
+				<span class="flex items-center gap-2"><Bot size={14} /> Agents</span>
+				{#if sidebar.showAgents}<span class="text-accent">✓</span>{/if}
+			</button>
+
+			<div class="my-1 h-px bg-line"></div>
+
+			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.autoHide} onclick={() => setSidebar({ autoHide: !sidebar.autoHide })}>
+				<span class="flex items-center gap-2"><PanelLeft size={14} /> ซ่อน rail อัตโนมัติ</span>
+				{#if sidebar.autoHide}<span class="text-accent">✓</span>{/if}
+			</button>
+			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.compact} onclick={() => setSidebar({ compact: !sidebar.compact })}>
+				<span class="flex items-center gap-2"><CircleSlash size={14} /> แบบกะทัดรัด</span>
+				{#if sidebar.compact}<span class="text-accent">✓</span>{/if}
+			</button>
+			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitem" onclick={() => setSidebar({ autoHide: false, compact: false, showChats: true, showProjects: true, showAgents: true })}>
+				<span>คืนค่าเริ่มต้น</span>
+			</button>
+		</div>
 	{/if}
 </div>
 

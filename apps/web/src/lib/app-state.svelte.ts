@@ -67,6 +67,7 @@ export function toggleTheme(): void {
 
 export function init(): void {
 	app.settings = loadSettings();
+	loadSidebar();
 	app.agents = loadAgents();
 	app.projects = loadProjects();
 	app.chats = loadChatIndex();
@@ -147,3 +148,44 @@ export function chatTitle(messages: Parameters<typeof titleFrom>[0]): string {
 }
 
 export { makeChat };
+
+/* ---- sidebar preferences (customisable, like Orca's rail menu) ------------ */
+
+export type SidebarPrefs = {
+	autoHide: boolean;
+	showChats: boolean;
+	showProjects: boolean;
+	showAgents: boolean;
+	compact: boolean;
+};
+
+const SIDEBAR_KEY = 'wor:web:sidebar:v1';
+
+export const DEFAULT_SIDEBAR: SidebarPrefs = {
+	autoHide: false,
+	showChats: true,
+	showProjects: true,
+	showAgents: true,
+	compact: false
+};
+
+export const sidebar = $state<SidebarPrefs>({ ...DEFAULT_SIDEBAR });
+
+export function loadSidebar(): void {
+	try {
+		const raw = JSON.parse(localStorage.getItem(SIDEBAR_KEY) ?? '{}') as Partial<SidebarPrefs>;
+		Object.assign(sidebar, DEFAULT_SIDEBAR, raw);
+	} catch {
+		Object.assign(sidebar, DEFAULT_SIDEBAR);
+	}
+}
+
+export function setSidebar(patch: Partial<SidebarPrefs>): void {
+	Object.assign(sidebar, patch);
+	try {
+		localStorage.setItem(SIDEBAR_KEY, JSON.stringify({ ...sidebar }));
+	} catch {
+		// ignore quota errors
+	}
+}
+
