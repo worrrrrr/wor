@@ -34,11 +34,11 @@
 
 	// rail entries: each one selects the view shown in the panel (VS Code activity bar)
 	const views = $derived([
-		{ key: 'chats' as const, icon: MessagesCircle, label: 'แชท', on: sidebar.showChats },
-		{ key: 'agents' as const, icon: Bot, label: 'Agents', on: sidebar.showAgents },
-		{ key: 'projects' as const, icon: FolderKanban, label: 'โปรเจกต์', on: sidebar.showProjects },
-		{ key: 'skills' as const, icon: Wrench, label: 'Skills', on: sidebar.showSkills },
-		{ key: 'plugins' as const, icon: Plug, label: 'Plugins', on: sidebar.showPlugins }
+		{ key: 'chats' as const, icon: MessagesCircle, label: 'แชท', href: '/chat', on: sidebar.showChats },
+		{ key: 'agents' as const, icon: Bot, label: 'Agents', href: '/agent', on: sidebar.showAgents },
+		{ key: 'projects' as const, icon: FolderKanban, label: 'โปรเจกต์', href: '/project', on: sidebar.showProjects },
+		{ key: 'skills' as const, icon: Wrench, label: 'Skills', href: '/skill', on: sidebar.showSkills },
+		{ key: 'plugins' as const, icon: Plug, label: 'Plugins', href: '/plugin', on: sidebar.showPlugins }
 	]);
 
 	const path = $derived(page.url.pathname);
@@ -62,13 +62,14 @@
 	});
 
 	/** click the active entry again to collapse, like VS Code */
-	function select(key: NonNullable<typeof sidebar.view>) {
-		if (sidebar.view === key) {
-			lastView = key;
+	function select(view: (typeof views)[number]) {
+		if (sidebar.view === view.key) {
+			lastView = view.key;
 			setSidebar({ view: null });
-		} else {
-			setSidebar({ view: key });
+			return;
 		}
+		setSidebar({ view: view.key });
+		void goto(view.href);
 	}
 
 	function togglePanel() {
@@ -151,7 +152,7 @@
 					title={view.label}
 					aria-label={view.label}
 					aria-pressed={active === view.key}
-					onclick={() => select(view.key)}
+					onclick={() => select(view)}
 				>
 					<view.icon size={18} />
 				</button>
@@ -343,5 +344,6 @@
 		</div>
 	{/if}
 </div>
+
 
 
