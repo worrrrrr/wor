@@ -1,10 +1,15 @@
 <script lang="ts">
-	import './layout.css'
+	import './layout.css';
 	import { onMount } from 'svelte';
 	import { PanelLeft, PanelRight } from '@lucide/svelte';
 	import SidebarLeft from '#lib/components/SidebarLeft.svelte';
 	import SidebarRight from '#lib/components/SidebarRight.svelte';
-	import { app, init, newChat, patchSettings, toggleTheme } from '#lib/app-state.svelte';
+	import { app, init, patchSettings, toggleTheme } from '#lib/app-state.svelte';
+	import { goto } from '$app/navigation';
+
+	function newChat() {
+		void goto('/');
+	}
 
 	let { children } = $props();
 
@@ -68,3 +73,5 @@
 >
 	<PanelRight size={16} />
 </button>
+
+

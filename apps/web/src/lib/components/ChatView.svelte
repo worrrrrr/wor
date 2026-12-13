@@ -1,16 +1,27 @@
 <script lang="ts">
 	import { Chat, type UIMessage } from '@ai-sdk/svelte';
 	import { ArrowUp, Square, Sparkles } from '@lucide/svelte';
-	import { makeChat, messageText, type Settings } from '#lib/chat';
-	import { clearChat, loadChat, saveChat } from '#lib/persist';
+	import { makeChat, messageText } from '#lib/chat';
+	import { loadChatBody, newId, saveChatBody, titleFrom, type AgentDef } from '#lib/entities';
+	import { app, upsertChat } from '#lib/app-state.svelte';
 
-	type Props = { settings: Settings };
-	let { settings }: Props = $props();
+	type Props = {
+		/** null = a chat that has not been saved yet */
+		chatId: string | null;
+		agent?: AgentDef | null;
+	};
 
+	let { chatId, agent = null }: Props = $props();
+
+	let localId = $state<string>('');
+	let id = $state<string>('');
+	let saved = $state<boolean>(false);
 	let chat = $state.raw<Chat | null>(null);
 	let draft = $state('');
 	let error = $state('');
 
+	const model = $derived(agent?.model ?? app.settings.model);
+	const instructions = $derived(agent?.instructions ?? app.settings.instructions);
 	const status = $derived(chat?.status ?? 'ready');
 	const messages = $derived<UIMessage[]>(chat?.messages ?? []);
 	const busy = $derived(status === 'streaming' || status === 'submitted');
@@ -23,20 +34,48 @@
 
 	function reset(fromUser = false) {
 		if (fromUser && (chat?.messages.length ?? 0) > 0) {
-			const ok = confirm('เริ่มแชทใหม่? บทสนทนานี้จะถูกลบออกจากเครื่อง');
+			const ok = confirm('เริ่มแชทใหม่? บทสนทนานี้จะยังอยู่ในรายการแชท');
 			if (!ok) return;
-			clearChat();
+			localId = newId('ch');
+			id = localId;
+			saved = false;
+			history.replaceState({}, '', '/');
 		}
 		error = '';
 		draft = '';
-		chat = makeChat(settings, { messages: fromUser ? [] : loadChat(), onFinish: saveChat });
+		chat = makeChat(
+			{ baseUrl: app.settings.baseUrl, model, instructions },
+			{
+				messages: fromUser ? [] : loadChatBody(id),
+				onFinish: (savedMessages) => persist(savedMessages)
+			}
+		);
 	}
 
-	// rebuild the chat whenever the model, instructions or endpoint change
+	function persist(savedMessages: UIMessage[]) {
+		saveChatBody(id, savedMessages);
+		upsertChat({ id, title: titleFrom(savedMessages), agentId: agent?.id ?? null });
+		if (!saved) {
+			saved = true;
+			history.replaceState({}, '', `/chat/${id}`);
+		}
+	}
+
+	// adopt the route's chat id once (the component is keyed by route)
 	$effect(() => {
-		void settings.baseUrl;
-		void settings.model;
-		void settings.instructions;
+		if (!id) {
+			id = chatId ?? newId('ch');
+			localId = id;
+			saved = Boolean(chatId);
+		}
+	});
+
+	// rebuild when the agent, model, endpoint or chat changes
+	$effect(() => {
+		void id;
+		void model;
+		void instructions;
+		void app.settings.baseUrl;
 		reset();
 	});
 
@@ -63,7 +102,7 @@
 <div class="view">
 	{#if messages.length === 0}
 		<div class="empty">
-			<h1>พร้อมคุยแล้ว</h1>
+			<h1>{agent ? agent.name : 'พร้อมคุยแล้ว'}</h1>
 			<p>โมเดลรันบนเครื่องนี้ผ่าน Ollama — ไม่มีอะไรออกไปข้างนอก</p>
 			<div class="examples">
 				{#each examples as example (example)}
@@ -75,7 +114,7 @@
 		<div class="thread">
 			{#each messages as message (message.id)}
 				<article class="msg" data-role={message.role}>
-					<div class="who">{message.role === 'user' ? 'คุณ' : settings.model}</div>
+					<div class="who">{message.role === 'user' ? 'คุณ' : model}</div>
 					<div class="bubble">{messageText(message) || '…'}</div>
 				</article>
 			{/each}
@@ -108,13 +147,7 @@
 				aria-label="พิมพ์ข้อความ"
 			></textarea>
 			{#if busy}
-				<button
-					class="btn send round"
-					type="button"
-					title="หยุด"
-					aria-label="หยุด"
-					onclick={() => chat?.stop()}
-				>
+				<button class="btn send round" type="button" title="หยุด" aria-label="หยุด" onclick={() => chat?.stop()}>
 					<Square size={14} />
 				</button>
 			{:else}
@@ -130,7 +163,7 @@
 				</button>
 			{/if}
 		</div>
-		<p class="meta">{settings.model} · Ollama on this machine</p>
+		<p class="meta">{model} · Ollama on this machine</p>
 	</div>
 </div>
 
@@ -246,5 +279,4 @@
 		color: var(--text-faint);
 	}
 </style>
-
 

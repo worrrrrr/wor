@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Cpu, MessagesSquare, Moon, Plus, Sun } from '@lucide/svelte';
+	import { page } from '$app/state';
+	import { Bot, FolderKanban, MessagesSquare, Moon, Plus, Sun } from '@lucide/svelte';
 
 	type Props = {
 		models: string[];
@@ -19,6 +20,13 @@
 			? models.filter((m) => m.toLowerCase().includes(query.toLowerCase()))
 			: models
 	);
+
+	const path = $derived(page.url.pathname);
+	const nav = $derived([
+		{ href: '/chat', label: 'แชท', icon: MessagesSquare, active: path.startsWith('/chat') },
+		{ href: '/project', label: 'โปรเจกต์', icon: FolderKanban, active: path.startsWith('/project') },
+		{ href: '/agent', label: 'Agents', icon: Bot, active: path.startsWith('/agent') }
+	]);
 </script>
 
 <aside class="side side-inner">
@@ -31,9 +39,17 @@
 		<span class="label">แชทใหม่</span>
 	</button>
 
+	<nav class="nav">
+		{#each nav as item (item.href)}
+			<a class="row" href={item.href} aria-current={item.active ? 'true' : undefined}>
+				<item.icon size={16} />
+				<span class="label">{item.label}</span>
+			</a>
+		{/each}
+	</nav>
+
 	<div class="section">
 		<div class="section-head">
-			<Cpu size={14} />
 			<span>โมเดล</span>
 		</div>
 		<input class="search" bind:value={query} placeholder="ค้นหาโมเดล" aria-label="ค้นหาโมเดล" />
@@ -99,9 +115,18 @@
 		letter-spacing: -0.01em;
 	}
 
+	.nav {
+		display: grid;
+		gap: 2px;
+	}
+
 	.new {
 		justify-content: flex-start;
 		font-weight: var(--weight-medium);
+	}
+
+	.nav .row {
+		text-decoration: none;
 	}
 
 	.section {
@@ -174,4 +199,5 @@
 		flex: 0 0 auto;
 	}
 </style>
+
 

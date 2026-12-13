@@ -2,9 +2,23 @@ import {
 	DEFAULT_SETTINGS,
 	listModels,
 	loadSettings,
+	makeChat,
 	saveSettings,
 	type Settings
 } from './chat';
+import {
+	loadAgents,
+	loadChatIndex,
+	loadProjects,
+	newId,
+	saveAgents,
+	saveChatIndex,
+	saveProjects,
+	titleFrom,
+	type AgentDef,
+	type ChatMeta,
+	type ProjectDef
+} from './entities';
 
 /** Shared browser-only app state. No server, no load functions. */
 export const app = $state({
@@ -13,8 +27,9 @@ export const app = $state({
 	reachable: null as boolean | null,
 	loadingModels: true,
 	theme: 'dark' as 'dark' | 'light',
-	/** bump to start a fresh chat */
-	chatKey: 0
+	agents: [] as AgentDef[],
+	projects: [] as ProjectDef[],
+	chats: [] as ChatMeta[]
 });
 
 export async function refreshModels(): Promise<void> {
@@ -50,12 +65,85 @@ export function toggleTheme(): void {
 	applyTheme(app.theme === 'dark' ? 'light' : 'dark');
 }
 
-export function newChat(): void {
-	app.chatKey += 1;
-}
-
 export function init(): void {
 	app.settings = loadSettings();
+	app.agents = loadAgents();
+	app.projects = loadProjects();
+	app.chats = loadChatIndex();
 	applyTheme(localStorage.getItem('wor:web:theme') === 'light' ? 'light' : 'dark');
 	void refreshModels();
 }
+
+/* ---- agents ------------------------------------------------------------- */
+
+export function upsertAgent(patch: Partial<AgentDef> & { id?: string }): AgentDef {
+	const existing = patch.id ? app.agents.find((a) => a.id === patch.id) : undefined;
+	const next: AgentDef = {
+		id: existing?.id ?? newId('ag'),
+		name: patch.name ?? existing?.name ?? 'agent ใหม่',
+		model: patch.model ?? existing?.model ?? app.settings.model,
+		instructions: patch.instructions ?? existing?.instructions ?? app.settings.instructions,
+		updatedAt: Date.now()
+	};
+	app.agents = [next, ...app.agents.filter((a) => a.id !== next.id)];
+	saveAgents(app.agents);
+	return next;
+}
+
+export function removeAgent(id: string): void {
+	app.agents = app.agents.filter((a) => a.id !== id);
+	saveAgents(app.agents);
+}
+
+/* ---- projects ----------------------------------------------------------- */
+
+export function upsertProject(patch: Partial<ProjectDef> & { id?: string }): ProjectDef {
+	const existing = patch.id ? app.projects.find((p) => p.id === patch.id) : undefined;
+	const next: ProjectDef = {
+		id: existing?.id ?? newId('pr'),
+		name: patch.name ?? existing?.name ?? 'โปรเจกต์ใหม่',
+		root: patch.root ?? existing?.root ?? '',
+		agentId: patch.agentId ?? existing?.agentId ?? null,
+		updatedAt: Date.now()
+	};
+	app.projects = [next, ...app.projects.filter((p) => p.id !== next.id)];
+	saveProjects(app.projects);
+	return next;
+}
+
+export function removeProject(id: string): void {
+	app.projects = app.projects.filter((p) => p.id !== id);
+	saveProjects(app.projects);
+}
+
+/* ---- chats -------------------------------------------------------------- */
+
+export function upsertChat(meta: Partial<ChatMeta> & { id: string }): ChatMeta {
+	const existing = app.chats.find((c) => c.id === meta.id);
+	const next: ChatMeta = {
+		id: meta.id,
+		title: meta.title ?? existing?.title ?? 'แชทใหม่',
+		agentId: meta.agentId ?? existing?.agentId ?? null,
+		projectId: meta.projectId ?? existing?.projectId ?? null,
+		updatedAt: Date.now()
+	};
+	app.chats = [next, ...app.chats.filter((c) => c.id !== next.id)];
+	saveChatIndex(app.chats);
+	return next;
+}
+
+export function removeChat(id: string): void {
+	app.chats = app.chats.filter((c) => c.id !== id);
+	saveChatIndex(app.chats);
+}
+
+export function agentFor(chat: ChatMeta | undefined): AgentDef | undefined {
+	if (!chat?.agentId) return undefined;
+	return app.agents.find((a) => a.id === chat.agentId);
+}
+
+export function chatTitle(messages: Parameters<typeof titleFrom>[0]): string {
+	return titleFrom(messages);
+}
+
+export { makeChat };
