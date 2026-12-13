@@ -6,6 +6,8 @@
 		CircleSlash,
 		Ellipsis,
 		FolderKanban,
+		Plug,
+		Wrench,
 		MessagesCircle,
 		Moon,
 		PanelLeft,
@@ -14,7 +16,15 @@
 		Sun,
 		Trash
 	} from '@lucide/svelte';
-	import { app, removeChat, sidebar, setSidebar, toggleTheme } from '#lib/app-state.svelte';
+	import {
+	app,
+	pluginsState,
+	removeChat,
+	setSidebar,
+	sidebar,
+	skillsState,
+	toggleTheme
+} from '#lib/app-state.svelte';
 	import { deleteChat } from '#lib/entities';
 
 	let { open = $bindable(true), onSettings }: { open?: boolean; onSettings?: () => void } = $props();
@@ -35,7 +45,9 @@
 	const head = 'flex items-center justify-between px-2 py-1 text-xs tracking-wide text-faint uppercase';
 
 	const narrow = $derived(sidebar.autoHide && !hovered);
-	const anySection = $derived(sidebar.showChats || sidebar.showProjects || sidebar.showAgents);
+	const anySection = $derived(
+		sidebar.showChats || sidebar.showProjects || sidebar.showAgents || sidebar.showSkills || sidebar.showPlugins
+	);
 
 	function drop(id: string, title: string) {
 		if (!confirm(`ลบแชท "${title}"?`)) return;
@@ -215,9 +227,45 @@
 				{/if}
 			{/if}
 
+			{#if sidebar.showSkills}
+				<div class="mt-2 {head}">
+					<span>Skills</span>
+					<span class="tabular-nums">{skillsState.items.length}</span>
+				</div>
+				{#if skillsState.items.length === 0}
+					<p class="m-0 px-2 text-xs text-faint">ยังไม่มี skill — เพิ่มได้ที่หน้า Skills</p>
+				{:else}
+					{#each skillsState.items.slice(0, 6) as skill (skill.id)}
+						<a class="{rowCls}" href="/skill">
+							<Wrench size={13} class="shrink-0" />
+							<span class="truncate">{skill.name}</span>
+						</a>
+					{/each}
+				{/if}
+				<a class="{rowCls} text-xs" href="/skill">+ เพิ่ม skill</a>
+			{/if}
+
+			{#if sidebar.showPlugins}
+				<div class="mt-2 {head}">
+					<span>Plugins</span>
+					<span class="tabular-nums">{pluginsState.items.length}</span>
+				</div>
+				{#if pluginsState.items.length === 0}
+					<p class="m-0 px-2 text-xs text-faint">ยังไม่มี plugin — เพิ่มได้ที่หน้า Plugins</p>
+				{:else}
+					{#each pluginsState.items.slice(0, 6) as plugin (plugin.id)}
+						<a class="{rowCls}" href="/plugin">
+							<Plug size={13} class="shrink-0" />
+							<span class="truncate">{plugin.name}</span>
+						</a>
+					{/each}
+				{/if}
+				<a class="{rowCls} text-xs" href="/plugin">+ เพิ่ม plugin</a>
+			{/if}
+
 			{#if !anySection}
 				<p class="m-0 px-2 py-2 text-xs leading-relaxed text-faint">
-					ทุก section ถูกซ่อน — เปิดได้จากเมนู <Ellipsis size={11} class="inline align-[-1px]" /> ล่างสุดของ rail
+					ทุก section ถูกซ่อน — เปิดได้จากเมนู <Ellipsis size={11} class="inline align-[-1px]" /> บนหัว panel
 				</p>
 			{/if}
 		</aside>
@@ -238,6 +286,14 @@
 			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showProjects} onclick={() => setSidebar({ showProjects: !sidebar.showProjects })}>
 				<span class="flex items-center gap-2"><FolderKanban size={14} /> โปรเจกต์</span>
 				{#if sidebar.showProjects}<span class="text-accent">✓</span>{/if}
+			</button>
+			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showSkills} onclick={() => setSidebar({ showSkills: !sidebar.showSkills })}>
+				<span class="flex items-center gap-2"><Wrench size={14} /> Skills</span>
+				{#if sidebar.showSkills}<span class="text-accent">✓</span>{/if}
+			</button>
+			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showPlugins} onclick={() => setSidebar({ showPlugins: !sidebar.showPlugins })}>
+				<span class="flex items-center gap-2"><Plug size={14} /> Plugins</span>
+				{#if sidebar.showPlugins}<span class="text-accent">✓</span>{/if}
 			</button>
 			<button class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-sm text-ink hover:bg-hover" type="button" role="menuitemcheckbox" aria-checked={sidebar.showAgents} onclick={() => setSidebar({ showAgents: !sidebar.showAgents })}>
 				<span class="flex items-center gap-2"><Bot size={14} /> Agents</span>
@@ -260,5 +316,7 @@
 		</div>
 	{/if}
 </div>
+
+
 
 

@@ -68,6 +68,7 @@ export function toggleTheme(): void {
 export function init(): void {
 	app.settings = loadSettings();
 	loadSidebar();
+	loadSkillsAndPlugins();
 	app.agents = loadAgents();
 	app.projects = loadProjects();
 	app.chats = loadChatIndex();
@@ -156,6 +157,8 @@ export type SidebarPrefs = {
 	showChats: boolean;
 	showProjects: boolean;
 	showAgents: boolean;
+	showSkills: boolean;
+	showPlugins: boolean;
 	compact: boolean;
 };
 
@@ -166,6 +169,8 @@ export const DEFAULT_SIDEBAR: SidebarPrefs = {
 	showChats: true,
 	showProjects: true,
 	showAgents: true,
+	showSkills: true,
+	showPlugins: true,
 	compact: false
 };
 
@@ -188,4 +193,60 @@ export function setSidebar(patch: Partial<SidebarPrefs>): void {
 		// ignore quota errors
 	}
 }
+
+
+/* ---- skills / plugins state --------------------------------------------- */
+
+import {
+	loadPlugins,
+	loadSkills,
+	savePlugins,
+	saveSkills,
+	type PluginDef,
+	type SkillDef
+} from './entities';
+
+export const skillsState = $state({ items: [] as SkillDef[] });
+export const pluginsState = $state({ items: [] as PluginDef[] });
+
+export function loadSkillsAndPlugins(): void {
+	skillsState.items = loadSkills();
+	pluginsState.items = loadPlugins();
+}
+
+export function upsertSkill(patch: Partial<SkillDef>): SkillDef {
+	const next: SkillDef = {
+		id: patch.id ?? newId('sk'),
+		name: patch.name?.trim() || 'skill ใหม่',
+		detail: patch.detail ?? '',
+		updatedAt: Date.now()
+	};
+	skillsState.items = [next, ...skillsState.items.filter((s) => s.id !== next.id)];
+	saveSkills(skillsState.items);
+	return next;
+}
+
+export function removeSkill(id: string): void {
+	skillsState.items = skillsState.items.filter((s) => s.id !== id);
+	saveSkills(skillsState.items);
+}
+
+export function upsertPlugin(patch: Partial<PluginDef>): PluginDef {
+	const next: PluginDef = {
+		id: patch.id ?? newId('pl'),
+		name: patch.name?.trim() || 'plugin ใหม่',
+		kind: patch.kind ?? 'ollama',
+		endpoint: patch.endpoint ?? '',
+		updatedAt: Date.now()
+	};
+	pluginsState.items = [next, ...pluginsState.items.filter((p) => p.id !== next.id)];
+	savePlugins(pluginsState.items);
+	return next;
+}
+
+export function removePlugin(id: string): void {
+	pluginsState.items = pluginsState.items.filter((p) => p.id !== id);
+	savePlugins(pluginsState.items);
+}
+
 

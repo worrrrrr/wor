@@ -126,3 +126,30 @@ export function titleFrom(messages: UIMessage[]): string {
 	return text ? text.slice(0, 60) : 'แชทใหม่';
 }
 
+
+/* ---- skills & plugins (local, customisable in the panel) ----------------- */
+
+export type SkillDef = { id: string; name: string; detail: string; updatedAt: number };
+export type PluginDef = {
+	id: string;
+	name: string;
+	kind: 'ollama' | 'http' | 'mcp';
+	endpoint: string;
+	updatedAt: number;
+};
+
+const K_SKILLS = 'wor:web:skills:v1';
+const K_PLUGINS = 'wor:web:plugins:v1';
+
+export function loadSkills(): SkillDef[] {
+	return readList<SkillDef>(K_SKILLS).sort((a, b) => b.updatedAt - a.updatedAt);
+}
+export function saveSkills(items: SkillDef[]): void {
+	writeList(K_SKILLS, items);
+}
+export function loadPlugins(): PluginDef[] {
+	return readList<PluginDef>(K_PLUGINS).sort((a, b) => b.updatedAt - a.updatedAt);
+}
+export function savePlugins(items: PluginDef[]): void {
+	writeList(K_PLUGINS, items);
+}
