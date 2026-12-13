@@ -106,6 +106,8 @@
 
 		<div class="flex-1"></div>
 
+		<div class="my-1 h-px w-5.5 bg-line"></div>
+
 		<button
 			class="{railBtn} cursor-pointer border-0 bg-transparent"
 			type="button"
@@ -274,7 +276,7 @@
 	{#if menu}
 		<!-- popover anchored under the panel header, where its trigger lives -->
 		<div
-			class="absolute top-11 left-14 z-30 w-56 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
+			class="absolute top-11 left-56 z-30 w-56 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
 			role="menu"
 			tabindex="0"
 		>
@@ -316,6 +318,7 @@
 		</div>
 	{/if}
 </div>
+
 
 
 
