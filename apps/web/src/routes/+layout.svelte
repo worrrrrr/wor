@@ -19,7 +19,7 @@
 </script>
 
 <div class="shell" data-right={rightOpen ? 'open' : 'closed'} data-max={max}>
-	<SidebarLeft bind:open={leftOpen} onSettings={openSettings} />
+	<SidebarLeft onSettings={openSettings} />
 
 	{#if !max}
 		<main class="main">
@@ -29,3 +29,4 @@
 
 	<SidebarRight bind:open={rightOpen} bind:max />
 </div>
+

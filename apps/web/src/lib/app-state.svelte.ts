@@ -152,6 +152,8 @@ export { makeChat };
 
 /* ---- sidebar preferences (customisable, like Orca's rail menu) ------------ */
 
+export type SidebarView = 'chats' | 'agents' | 'projects' | 'skills' | 'plugins' | null;
+
 export type SidebarPrefs = {
 	autoHide: boolean;
 	showChats: boolean;
@@ -160,6 +162,8 @@ export type SidebarPrefs = {
 	showSkills: boolean;
 	showPlugins: boolean;
 	compact: boolean;
+	/** which view the panel shows; null = collapsed (VS Code activity bar behaviour) */
+	view: SidebarView;
 };
 
 const SIDEBAR_KEY = 'wor:web:sidebar:v1';
@@ -171,7 +175,8 @@ export const DEFAULT_SIDEBAR: SidebarPrefs = {
 	showAgents: true,
 	showSkills: true,
 	showPlugins: true,
-	compact: false
+	compact: false,
+	view: 'chats'
 };
 
 export const sidebar = $state<SidebarPrefs>({ ...DEFAULT_SIDEBAR });
@@ -248,5 +253,6 @@ export function removePlugin(id: string): void {
 	pluginsState.items = pluginsState.items.filter((p) => p.id !== id);
 	savePlugins(pluginsState.items);
 }
+
 
 

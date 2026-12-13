@@ -1,52 +1,104 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
 		Bot,
 		CircleSlash,
 		Ellipsis,
 		FolderKanban,
-		Plug,
-		Wrench,
 		MessagesCircle,
 		Moon,
 		PanelLeft,
+		Plug,
 		Settings,
 		SquarePen,
 		Sun,
-		Trash
+		Trash,
+		Wrench
 	} from '@lucide/svelte';
 	import {
-	app,
-	pluginsState,
-	removeChat,
-	setSidebar,
-	sidebar,
-	skillsState,
-	toggleTheme
-} from '#lib/app-state.svelte';
+		app,
+		pluginsState,
+		removeChat,
+		setSidebar,
+		sidebar,
+		skillsState,
+		toggleTheme,
+		upsertAgent,
+		upsertProject
+	} from '#lib/app-state.svelte';
 	import { deleteChat } from '#lib/entities';
 
-	let { open = $bindable(true), onSettings }: { open?: boolean; onSettings?: () => void } = $props();
+	let { onSettings }: { onSettings?: () => void } = $props();
 
-	const nav = $derived([
-		...(sidebar.showChats ? [{ icon: MessagesCircle, href: '/chat', label: 'แชท' }] : []),
-		...(sidebar.showAgents ? [{ icon: Bot, href: '/agent', label: 'Agents' }] : []),
-		...(sidebar.showProjects ? [{ icon: FolderKanban, href: '/project', label: 'โปรเจกต์' }] : []),
-		...(sidebar.showSkills ? [{ icon: Wrench, href: '/skill', label: 'Skills' }] : []),
-		...(sidebar.showPlugins ? [{ icon: Plug, href: '/plugin', label: 'Plugins' }] : [])
+	// rail entries: each one selects the view shown in the panel (VS Code activity bar)
+	const views = $derived([
+		{ key: 'chats' as const, icon: MessagesCircle, label: 'แชท', on: sidebar.showChats },
+		{ key: 'agents' as const, icon: Bot, label: 'Agents', on: sidebar.showAgents },
+		{ key: 'projects' as const, icon: FolderKanban, label: 'โปรเจกต์', on: sidebar.showProjects },
+		{ key: 'skills' as const, icon: Wrench, label: 'Skills', on: sidebar.showSkills },
+		{ key: 'plugins' as const, icon: Plug, label: 'Plugins', on: sidebar.showPlugins }
 	]);
 
 	const path = $derived(page.url.pathname);
+	const active = $derived(sidebar.view);
+	const definition = $derived(views.find((v) => v.key === active));
+	let lastView = $state<NonNullable<typeof sidebar.view>>('chats');
 	let menu = $state(false);
 	let hovered = $state(false);
 
-	const railBtn = 'grid h-9 w-9 shrink-0 place-items-center rounded-md text-muted hover:bg-hover hover:text-ink';
-	const railActive = 'bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent';
+	const railBtn = 'grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted hover:bg-hover hover:text-ink';
+	const railOn = 'bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent';
 	const rowCls = 'flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted no-underline hover:bg-hover hover:text-ink hover:no-underline';
-	const head = 'flex items-center justify-between px-2 py-1 text-xs tracking-wide text-faint uppercase';
 
 	const narrow = $derived(sidebar.autoHide && !hovered);
+	const counts = $derived({
+		chats: app.chats.length,
+		agents: app.agents.length,
+		projects: app.projects.length,
+		skills: skillsState.items.length,
+		plugins: pluginsState.items.length
+	});
+
+	/** click the active entry again to collapse, like VS Code */
+	function select(key: NonNullable<typeof sidebar.view>) {
+		if (sidebar.view === key) {
+			lastView = key;
+			setSidebar({ view: null });
+		} else {
+			setSidebar({ view: key });
+		}
+	}
+
+	function togglePanel() {
+		if (sidebar.view) {
+			lastView = sidebar.view;
+			setSidebar({ view: null });
+		} else {
+			setSidebar({ view: lastView });
+		}
+	}
+
+	function addNew() {
+		switch (sidebar.view) {
+			case 'chats':
+				void goto('/');
+				break;
+			case 'agents':
+				void goto(`/agent/${upsertAgent({}).id}`);
+				break;
+			case 'projects':
+				void goto(`/project/${upsertProject({ name: 'โปรเจกต์ใหม่' }).id}`);
+				break;
+			case 'skills':
+				void goto('/skill');
+				break;
+			case 'plugins':
+				void goto('/plugin');
+				break;
+		}
+	}
 
 	function drop(id: string, title: string) {
 		if (!confirm(`ลบแชท "${title}"?`)) return;
@@ -62,25 +114,25 @@
 </script>
 
 <div
-	class="relative flex h-full min-h-0 border-r border-line bg-panel"
+	class="relative flex h-full min-h-0 bg-panel"
 	onmouseenter={() => (hovered = true)}
 	onmouseleave={() => (hovered = false)}
 	role="presentation"
 >
-	<!-- rail: shrinks to a 8px strip when auto-hide is on and the mouse is away -->
+	<!-- activity rail: always visible, selects the view -->
 	<nav
-		class="flex shrink-0 flex-col items-center gap-1 overflow-hidden py-2 transition-[width,opacity] duration-150 {narrow
+		class="flex shrink-0 flex-col items-center gap-1 overflow-hidden border-r border-line py-2 transition-[width,opacity] duration-150 {narrow
 			? 'w-2 opacity-0'
 			: 'w-12'}"
-		aria-label="แถบเครื่องมือ"
+		aria-label="แถบกิจกรรม"
 	>
 		<button
-			class="{railBtn} cursor-pointer border-0 bg-transparent"
+			class="{railBtn}"
 			type="button"
-			title={open ? 'ย่อรายการแชท' : 'ขยายรายการแชท'}
-			aria-label={open ? 'ย่อรายการแชท' : 'ขยายรายการแชท'}
-			aria-expanded={open}
-			onclick={() => (open = !open)}
+			title={active ? 'ย่อ panel' : 'เปิด panel'}
+			aria-label={active ? 'ย่อ panel' : 'เปิด panel'}
+			aria-expanded={Boolean(active)}
+			onclick={togglePanel}
 		>
 			<PanelLeft size={18} />
 		</button>
@@ -89,40 +141,29 @@
 			<SquarePen size={18} />
 		</a>
 
-		<div class="my-1 h-px w-5.5 bg-line"></div>
+		<div class="my-1 h-px w-5 bg-line"></div>
 
-		{#each nav as item (item.href)}
-			<a
-				class="{railBtn} no-underline {path.startsWith(item.href) ? railActive : ''}"
-				href={item.href}
-				title={item.label}
-				aria-label={item.label}
-				aria-current={path.startsWith(item.href) ? 'page' : undefined}
-			>
-				<item.icon size={18} />
-			</a>
+		{#each views as view (view.key)}
+			{#if view.on}
+				<button
+					class="{railBtn} {active === view.key ? railOn : ''}"
+					type="button"
+					title={view.label}
+					aria-label={view.label}
+					aria-pressed={active === view.key}
+					onclick={() => select(view.key)}
+				>
+					<view.icon size={18} />
+				</button>
+			{/if}
 		{/each}
-
-		<button
-			class="{railBtn} cursor-pointer border-0 bg-transparent"
-			type="button"
-			title="ปรับแต่ง panel"
-			aria-label="ปรับแต่ง panel"
-			aria-expanded={menu}
-			onclick={(e) => {
-				e.stopPropagation();
-				menu = !menu;
-			}}
-		>
-			<Ellipsis size={18} />
-		</button>
 
 		<div class="flex-1"></div>
 
-		<div class="my-1 h-px w-5.5 bg-line"></div>
+		<div class="my-1 h-px w-5 bg-line"></div>
 
 		<button
-			class="{railBtn} cursor-pointer border-0 bg-transparent"
+			class="{railBtn}"
 			type="button"
 			title={app.theme === 'dark' ? 'ธีมสว่าง' : 'ธีมมืด'}
 			aria-label="สลับธีม"
@@ -135,39 +176,57 @@
 			{/if}
 		</button>
 
-		<button
-			class="{railBtn} cursor-pointer border-0 bg-transparent"
-			type="button"
-			title="ตั้งค่า"
-			aria-label="ตั้งค่า"
-			onclick={() => onSettings?.()}
-		>
+		<button class="{railBtn}" type="button" title="ตั้งค่า" aria-label="ตั้งค่า" onclick={() => onSettings?.()}>
 			<Settings size={18} />
+		</button>
+
+		<button
+			class="{railBtn}"
+			type="button"
+			title="ปรับแต่ง rail"
+			aria-label="ปรับแต่ง rail"
+			aria-expanded={menu}
+			onclick={(e) => {
+				e.stopPropagation();
+				menu = !menu;
+			}}
+		>
+			<Ellipsis size={18} />
 		</button>
 	</nav>
 
-	{#if open}
+	<!-- primary sidebar: shows the selected view only -->
+	{#if active && definition}
 		<aside
-			class="flex shrink-0 flex-col gap-1 overflow-y-auto {sidebar.compact ? 'p-1.5' : 'p-2'} {sidebar.compact
-				? 'w-52'
-				: 'w-65'}"
-			aria-label="แชทที่บันทึกไว้"
+			class="flex shrink-0 flex-col gap-1 overflow-y-auto border-r border-line {sidebar.compact
+				? 'w-52 p-1.5'
+				: 'w-65 p-2'}"
+			aria-label={definition.label}
 		>
-			<!-- header: brand only -->
-			<div class="flex items-center px-1 pb-1">
-				<span class="text-sm font-semibold tracking-tight text-ink">wor</span>
-			</div>
-				<div class="mt-0.5 {head}">
-					<span>แชท</span>
-					<span class="tabular-nums">{app.chats.length}</span>
-				</div>
+			<header class="flex items-center justify-between px-2 py-1">
+				<span class="text-xs tracking-wide text-faint uppercase">{definition.label}</span>
+				<span class="flex items-center gap-1">
+					<span class="text-xs text-faint tabular-nums">{counts[active]}</span>
+					<button
+						class="grid h-6 w-6 cursor-pointer place-items-center rounded-sm border-0 bg-transparent text-faint hover:bg-hover hover:text-ink"
+						type="button"
+						title="เพิ่ม"
+						aria-label="เพิ่ม"
+						onclick={addNew}
+					>
+						<span class="text-sm leading-none">+</span>
+					</button>
+				</span>
+			</header>
+
+			{#if active === 'chats'}
 				{#if app.chats.length === 0}
-					<p class="m-0 px-2 py-1 text-xs leading-relaxed text-faint break-words [overflow-wrap:anywhere]">
+					<p class="m-0 px-2 text-xs leading-relaxed text-faint break-words [overflow-wrap:anywhere]">
 						ส่งข้อความแรกแล้วแชทจะมาอยู่ที่นี่
 					</p>
 				{:else}
 					<ul class="m-0 grid list-none gap-0.5 p-0">
-						{#each app.chats.slice(0, 20) as chat (chat.id)}
+						{#each app.chats.slice(0, 30) as chat (chat.id)}
 							<li class="group flex items-center gap-1 rounded-md hover:bg-hover">
 								<a
 									class="min-w-0 flex-1 truncate px-2 py-2 text-sm text-muted no-underline hover:no-underline {path ===
@@ -192,76 +251,57 @@
 						{/each}
 					</ul>
 				{/if}
-
-				<div class="mt-2 {head}">
-					<span>Agents</span>
-					<span class="tabular-nums">{app.agents.length}</span>
-				</div>
+			{:else if active === 'agents'}
 				{#if app.agents.length === 0}
 					<p class="m-0 px-2 text-xs text-faint">ยังไม่มี agent</p>
 				{:else}
-					{#each app.agents.slice(0, 8) as agent (agent.id)}
+					{#each app.agents.slice(0, 30) as agent (agent.id)}
 						<a class="{rowCls} {path === `/agent/${agent.id}` ? 'bg-accent-soft text-ink' : ''}" href={`/agent/${agent.id}`}>
 							<Bot size={13} class="shrink-0" />
 							<span class="truncate">{agent.name}</span>
 						</a>
 					{/each}
 				{/if}
-
-				<div class="mt-2 {head}">
-					<span>โปรเจกต์</span>
-					<span class="tabular-nums">{app.projects.length}</span>
-				</div>
+			{:else if active === 'projects'}
 				{#if app.projects.length === 0}
 					<p class="m-0 px-2 text-xs text-faint">ยังไม่มีโปรเจกต์</p>
 				{:else}
-					{#each app.projects.slice(0, 8) as project (project.id)}
+					{#each app.projects.slice(0, 30) as project (project.id)}
 						<a class="{rowCls} {path === `/project/${project.id}` ? 'bg-accent-soft text-ink' : ''}" href={`/project/${project.id}`}>
 							<FolderKanban size={13} class="shrink-0" />
 							<span class="truncate">{project.name}</span>
 						</a>
 					{/each}
 				{/if}
-
-				<div class="mt-2 {head}">
-					<span>Skills</span>
-					<span class="tabular-nums">{skillsState.items.length}</span>
-				</div>
+			{:else if active === 'skills'}
 				{#if skillsState.items.length === 0}
-					<p class="m-0 px-2 text-xs text-faint">ยังไม่มี skill — เพิ่มได้ที่หน้า Skills</p>
+					<p class="m-0 px-2 text-xs leading-relaxed text-faint">ยังไม่มี skill — กด + เพื่อเพิ่ม</p>
 				{:else}
-					{#each skillsState.items.slice(0, 6) as skill (skill.id)}
+					{#each skillsState.items.slice(0, 30) as skill (skill.id)}
 						<a class="{rowCls}" href="/skill">
 							<Wrench size={13} class="shrink-0" />
 							<span class="truncate">{skill.name}</span>
 						</a>
 					{/each}
 				{/if}
-				<a class="{rowCls} text-xs" href="/skill">+ เพิ่ม skill</a>
-
-				<div class="mt-2 {head}">
-					<span>Plugins</span>
-					<span class="tabular-nums">{pluginsState.items.length}</span>
-				</div>
+			{:else if active === 'plugins'}
 				{#if pluginsState.items.length === 0}
-					<p class="m-0 px-2 text-xs text-faint">ยังไม่มี plugin — เพิ่มได้ที่หน้า Plugins</p>
+					<p class="m-0 px-2 text-xs leading-relaxed text-faint">ยังไม่มี plugin — กด + เพื่อเพิ่ม</p>
 				{:else}
-					{#each pluginsState.items.slice(0, 6) as plugin (plugin.id)}
+					{#each pluginsState.items.slice(0, 30) as plugin (plugin.id)}
 						<a class="{rowCls}" href="/plugin">
 							<Plug size={13} class="shrink-0" />
 							<span class="truncate">{plugin.name}</span>
 						</a>
 					{/each}
 				{/if}
-				<a class="{rowCls} text-xs" href="/plugin">+ เพิ่ม plugin</a>
-
+			{/if}
 		</aside>
 	{/if}
 
 	{#if menu}
-		<!-- opens upward from the trigger at the end of the list -->
 		<div
-			class="absolute top-56 left-13 z-30 w-51 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
+			class="absolute top-56 left-12 z-30 w-51 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
 			role="menu"
 			tabindex="0"
 		>
@@ -303,17 +343,5 @@
 		</div>
 	{/if}
 </div>
-
-
-
-
-
-
-
-
-
-
-
-
 
 
