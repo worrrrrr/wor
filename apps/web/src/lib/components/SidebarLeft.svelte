@@ -117,20 +117,6 @@
 		>
 			<Settings size={18} />
 		</button>
-
-		<button
-			class="{railBtn} cursor-pointer border-0 bg-transparent"
-			type="button"
-			title="ปรับแต่ง sidebar"
-			aria-label="ปรับแต่ง sidebar"
-			aria-expanded={menu}
-			onclick={(e) => {
-				e.stopPropagation();
-				menu = !menu;
-			}}
-		>
-			<Ellipsis size={18} />
-		</button>
 	</nav>
 
 	{#if open}
@@ -140,6 +126,23 @@
 				: 'w-53'}"
 			aria-label="แชทที่บันทึกไว้"
 		>
+			<!-- panel options live here, next to what they control -->
+			<div class="flex items-center justify-between px-1 pb-1">
+				<span class="text-sm font-semibold tracking-tight text-ink">wor</span>
+				<button
+					class="grid h-6 w-6 cursor-pointer place-items-center rounded-sm border-0 bg-transparent text-faint hover:bg-hover hover:text-ink"
+					type="button"
+					title="ปรับแต่ง panel"
+					aria-label="ปรับแต่ง panel"
+					aria-expanded={menu}
+					onclick={(e) => {
+						e.stopPropagation();
+						menu = !menu;
+					}}
+				>
+					<Ellipsis size={14} />
+				</button>
+			</div>
 			{#if sidebar.showChats}
 				<div class="mt-0.5 {head}">
 					<span>แชท</span>
@@ -221,9 +224,9 @@
 	{/if}
 
 	{#if menu}
-		<!-- popover: same idea as Orca's rail menu -->
+		<!-- popover anchored under the panel header, where its trigger lives -->
 		<div
-			class="absolute bottom-2 left-14 z-30 w-56 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
+			class="absolute top-11 left-14 z-30 w-56 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
 			role="menu"
 			tabindex="0"
 		>
@@ -257,4 +260,5 @@
 		</div>
 	{/if}
 </div>
+
 
