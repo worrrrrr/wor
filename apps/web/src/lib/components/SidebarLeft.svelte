@@ -104,6 +104,20 @@
 			</a>
 		{/each}
 
+		<button
+			class="{railBtn} cursor-pointer border-0 bg-transparent"
+			type="button"
+			title="ปรับแต่ง panel"
+			aria-label="ปรับแต่ง panel"
+			aria-expanded={menu}
+			onclick={(e) => {
+				e.stopPropagation();
+				menu = !menu;
+			}}
+		>
+			<Ellipsis size={18} />
+		</button>
+
 		<div class="flex-1"></div>
 
 		<div class="my-1 h-px w-5.5 bg-line"></div>
@@ -254,31 +268,16 @@
 
 			{#if !anySection}
 				<p class="m-0 px-2 py-2 text-xs leading-relaxed text-faint">
-					ทุก section ถูกซ่อน — เปิดได้จากเมนู <Ellipsis size={11} class="inline align-[-1px]" /> ล่างสุดของ panel
+					ทุก section ถูกซ่อน — เปิดได้จากปุ่ม ... ใน rail
 				</p>
 			{/if}
-
-			<!-- trigger at the end of the list, menu opens upward (Orca's pattern) -->
-			<button
-				class="mt-auto flex shrink-0 cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted hover:bg-hover hover:text-ink"
-				type="button"
-				title="ปรับแต่ง panel"
-				aria-label="ปรับแต่ง panel"
-				aria-expanded={menu}
-				onclick={(e) => {
-					e.stopPropagation();
-					menu = !menu;
-				}}
-			>
-				<Ellipsis size={14} /> ปรับแต่ง panel
-			</button>
 		</aside>
 	{/if}
 
 	{#if menu}
 		<!-- opens upward from the trigger at the end of the list -->
 		<div
-			class="absolute bottom-11 left-13 z-30 w-51 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
+			class="absolute top-56 left-13 z-30 w-51 rounded-lg border border-line-strong bg-raised p-1.5 shadow-lg"
 			role="menu"
 			tabindex="0"
 		>
@@ -320,6 +319,8 @@
 		</div>
 	{/if}
 </div>
+
+
 
 
 
