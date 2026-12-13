@@ -1,13 +1,18 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="th" data-theme="dark">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
+		<link
+			rel="icon"
+			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316b894'/%3E%3Ctext x='16' y='22' font-family='sans-serif' font-size='16' font-weight='700' text-anchor='middle' fill='%230b0d10'%3Ew%3C/text%3E%3C/svg%3E"
+		/>
 		<script>
+			// apply the stored theme before paint to avoid a flash
 			try {
-				const stored = JSON.parse(localStorage.getItem('wor:chat:settings:v1') || '{}');
-				document.documentElement.dataset.theme = stored.theme === 'light' ? 'light' : 'dark';
+				const theme = localStorage.getItem('wor:web:theme');
+				document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
 			} catch {}
 		</script>
 		%sveltekit.head%
