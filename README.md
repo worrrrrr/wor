@@ -8,18 +8,21 @@ tools. Everything here runs on CPU; an API brain is optional.
 | Crate | Role |
 |---|---|
 | `wor-agent` | agent loop, CLI, TUI, session history, tool-calling loop |
-| `wor-plugin` | tool registry: calc, astro, facts, notes, shell |
+| `wor-plugin` | tool registry + tools: calc, astro, facts, notes, shell, code, coding/LSP/MCP |
 | `wor-knowledge` | fact table + append-only personal notebook |
 | `wor-core` | `Tool` trait + atomic IO |
 | `wor-client` | OpenAI-compatible chat client (native TLS) |
 | `wor-sandbox` | bounded commands: timeout, output cap, cwd jail |
 | `wor-model` | TinyGPT, hybrid router, intent classifier, exact plans |
 | `calc` | exact rational math, number theory, computer engineering |
-| `astro` | sun sign + Chinese year animal (ephemeris-free) |
+| `astro` | sun/year helpers + western, vedic, bazi charts (VSOP87) |
 
 ## Personal agent
 
 ```powershell
+# train the optional intent classifier (writes runs/router_clf.json)
+cargo run -p wor-model --bin train_router_clf
+
 # interactive CLI
 cargo run -p wor-agent --bin personal -- --classifier runs/router_clf.json
 
@@ -46,7 +49,8 @@ cargo run -p wor-agent --bin eval_agent -- --classifier runs/router_clf.json
 ```
 
 Commands inside the agent: `/tools`, `/calc`, `/astro`, `/facts`, `/notes`, `/shell`
-(shell is opt-in with `--allow-shell`). Natural language goes through the router first, then the
+(shell is opt-in with `--allow-shell`), `/code` (opt-in with `--allow-code`), `/help`.
+Natural language goes through the router first, then the
 intent classifier, then the optional API brain.
 
 ### API brain
@@ -57,21 +61,25 @@ cargo run -p wor-agent --bin personal -- --brain api --api-model gpt-4o-mini `
   --ask "ช่วยคิดโจทย์นี้ให้หน่อย"
 ```
 
-The API loop uses a text protocol: the model may answer `TOOL <name> <args>`; the agent executes
-the tool, feeds `TOOL_RESULT` back, and repeats up to 4 steps.
+The API loop uses native tool calls: the agent sends `ToolRegistry::specs()` as `tools`, executes
+each returned `tool_calls` entry, feeds a `tool` message back, and repeats up to 4 steps. Providers
+without native tool support fall back to the text protocol `TOOL <name> <args>` + `TOOL_RESULT`
+(the same 4-step limit).
 
 ## Streaming, retry and desktop
 
 - OpenAI-compatible providers stream SSE deltas (`--stream`); the TUI renders them live.
-- 429/5xx and transport errors are retried with exponential backoff (up to 3 attempts).
+- 429/5xx and transport errors are retried with exponential backoff (3 retries, 4 attempts; tested
+  by `retries_on_500_until_success`).
 - Desktop shell: Tauri 2 window with task form, streaming trace, permission modal and final answer.
-  WebView2 data directories fall back to `%USERPROFILE%\.wor-harness` when the per-user AppData ACL
-  is restricted; `WOR_DESKTOP_HEADLESS=1` still runs the agent without a window.
+  `WOR_DESKTOP_HEADLESS=1` still runs the agent without a window.
   API keys come from the environment (`DEEPSEEK_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`).
 
 ## Coding harness (wor-harness)
 
-Provider-agnostic coding agent in `crates/agent`:
+Provider-agnostic coding agent in `crates/agent`. Demo commands that use `--root live-demo` or
+`--root lsp-demo` assume a scratch project you create first (`calcmod.py` + `test_calc.py`, or a
+`src/main.rs` with a type error).
 
 ```powershell
 # DeepSeek
@@ -92,10 +100,11 @@ cargo run -p wor-agent --bin harness -- --root . `
   --call-tool mcp_echo_echo --tool-args '{"text":"hello mcp"}'
 # hello mcp
 
-# LSP diagnostics (no API key needed)
+# LSP diagnostics (no API key needed; lsp-demo = scratch project with the type error below)
 # Rust needs: rustup component add rust-analyzer
+# lsp-demo/src/main.rs: fn main() { let value: i32 = "not a number"; }
 cargo run -p wor-agent --bin harness -- --root lsp-demo --diagnostics src/main.rs
-# lsp-demo\src/main.rs:2:22 error: mismatched types
+# lsp-demo\src\main.rs:1:30 error: mismatched types
 # expected `i32`, found `&str` [rustc]
 
 # Inspect the bounded repo map without an API key
@@ -114,7 +123,7 @@ cargo run -p wor-agent --bin harness_tui -- --root live-demo --provider ollama `
   --auto-approve --transcript .wstack/qa/tui-events.txt `
   --session .wstack/qa/tui-session2.jsonl
 
-# Ollama (local) — verified live with lfm3:1.7b
+# Ollama (local)
 cargo run -p wor-agent --bin harness -- --root live-demo --provider ollama `
   --model lfm3:1.7b --mode allow `
   --task "Fix calcmod.py so python test_calc.py passes"
@@ -124,7 +133,7 @@ cargo run -p wor-agent --bin harness -- --provider anthropic --model claude-sonn
 ```
 
 Tools: `read_file`, `write_file`, `apply_patch`, `list_dir`, `search_text`,
-`run_command`, `git_status`, `git_diff`.
+`run_command`, `git_status`, `git_diff`, `lsp_diagnostics`, and `mcp_<server>_<tool>`.
 
 Permission modes: `read-only` (reads only), `ask` (stdin approval for writes/shell),
 `allow` (unattended). Native tool-calls are used for OpenAI-compatible providers;
@@ -151,7 +160,9 @@ cargo test --workspace
 ## Honest limits
 
 - This is a working MVP of every phase, not feature parity with commercial assistants.
-- The 1.28M language model is not the answer engine; rules, classifier and tools are.
+- The tiny local model (`GptConfig::tiny`) is not the answer engine; rules, classifier and tools are.
 - Shell sandbox limits cwd/time/output; it is **not** an OS container.
-- Astro natal charts (BaZi, vedic, western houses, human design) still need an ephemeris.
-- The API brain is text-protocol tool calling; native tool-call APIs are a future adapter.
+- Western/vedic/bazi charts run on VSOP87 planet positions plus a truncated lunar model (~0.3°);
+  human design still needs a gate wheel. The toolkit is not a full ephemeris-grade chart engine.
+- The API brain uses native tool calls (OpenAI-compatible) with the `TOOL <name> <args>` text
+  fallback for providers without native tool support; Anthropic currently uses that fallback.

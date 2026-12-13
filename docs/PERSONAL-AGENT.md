@@ -6,7 +6,7 @@
 
 ```
 ┌──────────────────────────────────────┐
-│ CLI / TUI / Desktop (ภายหลัง)         │
+│ CLI / TUI / Desktop                    │
 └──────────────────┬───────────────────┘
                    │ ข้อความ
 ┌──────────────────▼───────────────────┐
@@ -32,12 +32,12 @@
 | `wor-core` | `Tool` trait, atomic write, สัญญากลาง | ✅ ทำแล้ว |
 | `wor-knowledge` | `FactStore` + `NoteStore` (ย้ายจาก model) | ✅ ทำแล้ว |
 | `wor-model` | TinyGPT, router, classifier, exact plan | ✅ ใช้งานได้ |
-| `calc` | exact math + computer engineering | ✅ 8 tests |
-| `astro` | sun sign + year animal (ไม่มี ephemeris) | ✅ 2 tests |
-| `plugin` | registry + tool adapters | ✅ Phase 1 (calc/astro/facts/notes/shell) |
-| `agent` | agent loop + CLI + TUI + history | ✅ Phase 2 |
-| `sandbox` | รันคำสั่งอย่างปลอดภัย (timeout/jail) | ✅ Phase 3 |
-| `client` | OpenAI-compatible provider + tool loop | ✅ Phase 4 |
+| `calc` | exact math + computer engineering | ✅ 12 tests |
+| `astro` | sun/year + western, vedic, bazi charts (VSOP87) | ✅ 9 tests |
+| `plugin` | registry + tool adapters | ✅ Phase 1 (calc/astro/facts/notes; shell/code opt-in; 14 tests) |
+| `agent` | agent loop + CLI + TUI + history | ✅ Phase 2 (27 tests) |
+| `sandbox` | รันคำสั่งอย่างปลอดภัย (timeout/jail) | ✅ Phase 3 (3 tests) |
+| `client` | OpenAI-compatible provider; native `tool_calls` + text fallback | ✅ Phase 4 (7 tests) |
 
 ## 3. หลักการที่ห้ามแตก
 
@@ -46,7 +46,7 @@
 3. **โมเดลเล็กที่สุดที่งานนั้นต้องการ** — intent ใช้ classifier, คณิตใช้ calc, ภาษาเปิดกว้างค่อยใช้ LLM
 4. **ทุก tool คืนผลจริงหรือ error ชัดเจน** — ห้าม mock ใน production
 5. **Local-first** — ทำงานได้โดยไม่ต้องมี API; API เป็นทางเลือก
-6. **ไม่แกล้งทำ domain ที่ยังไม่มี算法** — astro natal chart ต้องรอ ephemeris
+6. **ไม่แกล้งทำ domain ที่ยังไม่มี算法** — human design ยังไม่มี gate wheel
 
 ## 4. แผนทีละ Phase (แต่ละ phase ship ได้)
 
@@ -70,7 +70,7 @@
 - rename package เป็น `wor-plugin`
 - tests: registry, missing tool, calc/astro/facts/notes outputs
 
-**DoD:** `cargo test -p wor-plugin` ผ่าน และ `registry.list()` แสดง 4 tools
+**DoD:** `cargo test -p wor-plugin` ผ่าน และ `registry.list()` แสดง 4 tools เริ่มต้น (shell/code เมื่อเปิด)
 
 ### Phase 2 — Agent Loop + CLI (1 วัน)
 **เป้าหมาย:** คำสั่งเดียว `personal` ใช้งานได้จริง
@@ -84,8 +84,8 @@
   3. router plan + classifier fallback
   4. unknown → ถามกลับ ไม่เดา
 - `src/bin/personal.rs`: REPL + `--ask`
-- transcript JSONL ต่อ session
-- tests: scripted dialogue 10 กรณี
+- transcript JSONL (default `runs/transcript.jsonl`)
+- tests: `crates/agent/tests/agent.rs` 5 tests + 22 golden cases (`crates/agent/data/cases.jsonl`)
 
 **DoD:** `personal --ask "..."` ตอบ note/calc/astro/fact/unknown ได้ในคำสั่งเดียว
 
@@ -109,76 +109,75 @@
   - `ChatMessage`, `ChatClient` trait
   - `OpenAiClient` (base_url/api_key/model) ผ่าน ureq
   - `LocalClient` ภายหลัง (Qwen 0.5B / candle)
-- tool-call protocol: JSON `{tool,args}`
-- agent เลือก brain: `rules | local | api`
-- tests: request serialization, fallback เมื่อ API ล่ม
+- tool-call protocol: native `tool_calls` (OpenAI-compatible) + text `TOOL <name> <args>` fallback
+- agent เลือก brain: `rules | api` (local ยังไม่มี)
+- tests: request/response shapes, native tool parse, Anthropic shape, SSE stream, retry on 500
 
-**DoD:** `personal --brain api` ใช้ API ได้ และ fallback เป็น rules เมื่อไม่มี key
+**DoD:** `personal --brain api` สร้าง `OpenAiClient` และเรียก API (ต้องมี key; ไม่มี key = error ชัดเจน); ไม่ส่ง flag = rules (local-only ไม่ต้องมี key)
 
 ### Phase 5 — Memory + RAG (1–2 วัน)
 **เป้าหมาย:** จำและดึงข้อมูลที่เกี่ยวข้อง ไม่ยัดทั้งหมดเข้า context
 
-- knowledge: `recall(user, query)` เลือก note/fact ที่เกี่ยวข้อง
-- session summary + user profile
-- conflict resolution (newest wins + history)
-- eval: จดข้าม session, เปลี่ยนใจ, recall ถูกข้อ
+- knowledge: `NoteStore::recall` / `search` / `context` เลือก note ที่เกี่ยวข้อง (PersonalAgent ฉีดเข้า system prompt)
+- newest wins (`NoteStore::recall` คืนค่าล่าสุด) + history เก็บใน JSONL
+- eval: จด/ลืม/recall 4 cases ใน `crates/agent/data/cases.jsonl`
 
 **DoD:** 100-case memory eval ผ่าน ≥ 90%
 
 ### Phase 6 — Evaluation Harness (ต่อเนื่อง)
-- golden dialogues 100–300 กรณี
-- วัด: tool-call accuracy, answer accuracy, latency, refusal rate
-- regression gate ก่อน merge
+- golden dialogues: ปัจจุบัน 22 cases (`crates/agent/data/cases.jsonl`); เป้า 100–300
+- วัด: answer accuracy จาก `expect_equals` / `expect_contains` (`crates/agent/src/bin/eval_agent.rs`)
+- รันด้วยมือด้วย `cargo run -p wor-agent --bin eval_agent` (ยังไม่มี CI gate)
 
 ### Phase 7 — Interface (2–3 วัน)
-- TUI (ratatui) หรือ Desktop (Tauri + SvelteKit)
+- TUI (ratatui) หรือ Desktop (Tauri + HTML UI)
 - core ยัง headless; UI เป็นแค่ชั้นแสดงผล
 
 ## 5. ลำดับที่แนะนำ
 
 ```
-Phase 0 ✅ → Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7
+Phase 0 ✅ → Phase 1 ✅ → Phase 2 ✅ → Phase 3 ✅ → Phase 4 ✅ → Phase 5 ✅ MVP → Phase 6 ✅ (22 cases) → Phase 7 ✅
 ```
 
 เหตุผล: Phase 1–2 ทำให้ "personal agent" ใช้งานได้ก่อน; sandbox/client/memory ต่อยอดได้โดยไม่รื้อ
 
 ## 6. Definition of Done (ภาพสุดท้าย)
 
-- [ ] `personal` เริ่มและจำข้าม session ได้
-- [ ] tools จริง ≥ 4 ตัว (calc, astro, facts, notes)
-- [ ] unknown ไม่แต่งคำตอบ
-- [ ] eval 100+ กรณีผ่านเกณฑ์
-- [ ] ไม่มีความรู้ส่วนตัวใน weights
-- [ ] shell ปิดโดย default และมี timeout
-- [ ] ทำงานได้แบบ local-only
+- [x] `personal` จำ note ข้าม process ได้ (`--notes`, verified ด้วยสอง process)
+- [x] tools จริง ≥ 4 ตัว (calc, astro, facts, notes)
+- [x] unknown ไม่แต่งคำตอบ
+- [ ] eval 100+ กรณีผ่านเกณฑ์ (ปัจจุบัน 22)
+- [x] ไม่มีความรู้ส่วนตัวใน weights
+- [x] shell ปิดโดย default และมี timeout
+- [x] ทำงานได้แบบ local-only
 
 ## 7. ความเสี่ยง
 
 | ความเสี่ยง | แผน |
 |---|---|
 | sandbox บน Windows ไม่ใช่ container | จำกัด cwd/timeout + เตือนผู้ใช้ + allowlist |
-| โมเดล 1.3M ไม่ใช่ brain | ใช้ rules/classifier; LLM เป็นชั้นภาษา |
-| astro ยังไม่มี ephemeris | ไม่ทำ chart จนมี core จริง |
+| โมเดล `GptConfig::tiny` ไม่ใช่ brain | ใช้ rules/classifier; LLM เป็นชั้นภาษา |
+| lunar model หยาบ (~0.3° จาก Meeus) | ดาวเคราะห์ใช้ VSOP87; ระบุความคลาดเคลื่อนของ moon |
 | context ยาวเกิน | recall เฉพาะ note/fact ที่เกี่ยวข้อง |
 
 ## 8. ขั้นถัดไป
 
-เริ่ม **Phase 1** ทันที: สร้าง `wor-plugin` registry + 4 tools แล้วรัน `cargo test -p wor-plugin`
+เก็บ DoD ที่ยังไม่ครบ (หัวข้อ 6): eval 100+ เคส และ human design (ยังไม่มี gate wheel)
 
 
 ## สถานะล่าสุด (MVP ครบทุก phase)
 
 | Phase | สถานะ | หลักฐาน |
 |---|---|---|
-| 1 Plugin | ✅ | 4 tests, 5 tools |
-| 2 Agent | ✅ | CLI + history + transcript, 5 tests |
+| 1 Plugin | ✅ | 14 tests; 4 tools เริ่มต้น (+ shell/code opt-in) |
+| 2 Agent | ✅ | CLI + history + transcript; `tests/agent.rs` 5 tests |
 | 3 Sandbox | ✅ | timeout/jail tests 3 |
-| 4 Client | ✅ | OpenAI client + native `tool_calls` + text fallback, tests |
-| 5 Memory | ✅ MVP | note context injection, tests |
-| 6 Eval | ✅ | 22/22 cases |
-| 7 TUI | ✅ MVP | `personal_tui` builds and opens |
+| 4 Client | ✅ | OpenAI client + native `tool_calls` + text fallback; `cargo test -p wor-client` 7 tests |
+| 5 Memory | ✅ MVP | note context injection (`api_prompt_includes_relevant_personal_notes`); DoD 100-case ยังไม่ครบ |
+| 6 Eval | ✅ | 22/22 ด้วย `--classifier` (21/22 ถ้าไม่ใช้), `crates/agent/data/cases.jsonl` |
+| 7 TUI | ✅ MVP | `personal_tui --help` และ TUI render tests (`tests/tui_app.rs`) |
 
-**ยังไม่ใช่ parity กับสินค้า commercial:** ต้องมี ephemeris จริง, OS-level
+**ยังไม่ใช่ parity กับสินค้า commercial:** ต้องมี human design, OS-level
 sandbox, multi-user, cloud sync, และ evaluation ระดับพันเคส — แต่โครงนี้ต่อยอดได้โดยไม่รื้อ
 
 
@@ -188,13 +187,13 @@ sandbox, multi-user, cloud sync, และ evaluation ระดับพัน�
 |---|---|---|
 | exact/linear/numeric solver (`3^x = x^9`) | ✅ | calc 12 tests, `calcx solve` |
 | run command | ✅ | sandbox 3 tests, `/shell` opt-in |
-| run code (python/node/rust/shell) | ✅ | plugin code tests, `/code` opt-in |
-| western chart | ✅ | 10 placements, whole-sign houses, aspects |
-| vedic chart | ✅ | sidereal, nakshatra, pada |
-| bazi four pillars | ✅ | 甲辰/庚午/庚戌/壬午 verified |
+| run code (python/node/rust/shell) | ✅ | `crates/plugin/tests/code.rs` 2 tests, `/code` opt-in |
+| western chart | ✅ | `western_chart_places_planets_and_houses`: 10 placements, 12 whole-sign houses, aspects |
+| vedic chart | ✅ | `vedic_and_bazi_views_are_consistent`: sidereal, nakshatra, pada |
+| bazi four pillars | ✅ | `astrox bazi 2024-06-15 12:00 7` → 甲辰/庚午/庚戌/壬午 |
 | native tool-call API | ✅ | `PersonalAgent::client_turn` ใช้ `complete_with_tools` + `ToolRegistry::specs`; `crates/agent/tests/native_tools.rs` 6 tests |
 | text protocol `TOOL name args` | ✅ fallback | ใช้เมื่อ provider ไม่คืน `tool_calls` (local model / OpenAI-compatible ที่ไม่รับ `tools`); tests เดิม |
-| human design | ❌ | ต้องมี gate wheel + ephemeris layer |
+| human design | ❌ | ไม่มี implementation; ต้องมี gate wheel (ephemeris มีแล้วผ่าน pleiades) |
 
 **Native tool call** = provider ส่ง `tools` schema (จาก `ToolRegistry::specs`) ไปกับ request แล้วได้ `tool_calls` เป็น JSON
 กลับมา แต่ละ call รันผ่าน `ToolRegistry::call` แล้วผลถูกส่งกลับเป็น `ChatMessage::tool_result`; error กลายเป็น `ERROR: <reason>`
@@ -207,19 +206,19 @@ sandbox, multi-user, cloud sync, และ evaluation ระดับพัน�
 
 - provider: deepseek | openai | ollama | custom | anthropic
 - model/base-url/api-key ตั้งได้ทั้งหมด
-- tools: read_file, write_file, apply_patch, list_dir, search_text, run_command, git_status, git_diff
+- tools: read_file, write_file, apply_patch, list_dir, search_text, run_command, git_status, git_diff, lsp_diagnostics, mcp_<server>_<tool>
 - permission: read-only | ask | allow
-- native tool-calls (OpenAI-compatible) + text fallback
-- end-to-end test: read → patch → run python test → pass
+- native tool-calls (OpenAI-compatible) + text fallback; Anthropic ใช้ text fallback
+- end-to-end test: `coding_agent_fixes_a_failing_python_test_end_to_end` (read → patch → run python test → pass)
 
 | Capability | สถานะ | หลักฐาน |
 |---|---|---|
-| coding TUI | ✅ | `harness_tui` chat + tool trace + diff + approval |
-| session resume | ✅ | session JSONL + `--resume` |
-| repo map / context compaction | ✅ | `crates/agent/src/repo_map.rs`, tests |
-| LSP diagnostics | ✅ | `crates/plugin/src/lsp.rs`, rust-analyzer verified |
-| MCP tools | ✅ | `crates/plugin/src/mcp.rs`, echo server test |
-| desktop shell | ✅ | `apps/desktop` Tauri, verified window |
+| coding TUI | ✅ | `harness_tui --snapshot` + `tests/tui_app.rs` |
+| session resume | ✅ | `--resume` (`crates/agent/src/bin/harness_tui.rs:43`), session JSONL |
+| repo map / context compaction | ✅ | `crates/agent/src/repo_map.rs`, `tests/repo_map.rs`, `--print-context` |
+| LSP diagnostics | ✅ | `crates/plugin/src/lsp.rs`; rust-analyzer run คืน `mismatched types` |
+| MCP tools | ✅ | `crates/plugin/src/mcp.rs`; `--list-tools`/`--call-tool` คืน `hello mcp` |
+| desktop shell | ✅ | `apps/desktop` Tauri; `.wstack/qa/desktop-simple/events.jsonl` + `modal.png` |
 
 
 ## Coding TUI + sessions
@@ -238,25 +237,26 @@ cargo run -p wor-agent --bin harness_tui -- --root . --provider deepseek --mode 
 ## LSP diagnostics
 
 ```powershell
-cargo run -p wor-agent --bin harness -- --root . --diagnostics src/main.rs
+cargo run -p wor-agent --bin harness -- --root . --diagnostics crates/core/src/lib.rs
 ```
 
+(บน checkout สะอาดคำสั่งนี้พิมพ์ `no diagnostics for ...`; ตัวอย่าง error จริงด้านล่างมาจาก scratch project ที่มี `let value: i32 = "not a number";`)
+
 - JSON-RPC over stdio (Content-Length), initialize/initialized/didOpen, publishDiagnostics
-- server requests answered (workspace/configuration, registerCapability, diagnostic/refresh)
+- server requests answered (`workspace/configuration`, `workspace/workspaceFolders` มี payload; method อื่นตอบ null)
 - servers: rust-analyzer, pyright-langserver, typescript-language-server, gopls, clangd
 - agent tool: `lsp_diagnostics <path>`
-- verified real: rust-analyzer reports E0308 for `let value: i32 = "not a number";`
+- verified real (branch นี้): `harness --root <dir> --diagnostics src/main.rs` รายงาน `error: mismatched types` / `expected i32, found &str` สำหรับ `let value: i32 = "not a number";`
 
 
-## Live provider + desktop (verified)
+## Live provider + desktop (หลักฐานใน repo)
 
-- Ollama `lfm3:1.7b` via OpenAI-compatible endpoint: real read → patch → run test → ok (session target/live-session2.jsonl).
-- Tauri desktop GUI renders and runs real tasks: task form, streaming trace, permission modal, answer.
-- WebView2 data folder falls back to `%USERPROFILE%\.wor-harness` when AppData ACLs block the runtime.
-- Streaming SSE + retry with backoff verified by tests.
+- session ที่รันจริง read → patch → `python test_calc.py` → `ok`: `.wstack/qa/tui-session2.jsonl` (session ไม่ได้บันทึก provider/model)
+- desktop artifact: `.wstack/qa/desktop-simple/events.jsonl` (คำตอบจริง) + `modal.png`; NSIS bundle ที่ `apps/desktop/src-tauri/tauri.conf.json:18`
+- streaming SSE + retry on 500 มี test: `streams_sse_content_deltas`, `retries_on_500_until_success` (`crates/client/tests/stream.rs`)
 
-- Test suite: 107 passing (workspace).
-- Tool arguments accept both string and structured forms (`path`, `command`, arrays) and schemas guide the model.
+- Test suite: 115 passed (workspace).
+- Tool arguments รับทั้ง string และ structured (`parse_arguments` ใน `crates/agent/src/coding.rs`) และ schemas มาจาก `ToolRegistry::specs()`
 
 
 ## TUI-first (current focus)
@@ -269,7 +269,7 @@ cargo run -p wor-agent --bin harness_tui -- --root live-demo --provider ollama -
   --transcript .wstack/qa/tui-events.txt --session .wstack/qa/tui-session2.jsonl
 ```
 
-- live streaming bubble, tool trace, diff pane, approval modal (y/n), session resume
+- live streaming bubble, tool trace, diff pane, approval modal (y/n), session resume (`--root live-demo` ในตัวอย่างคือ scratch project)
 - shared TUI state in `crates/agent/src/tui.rs`; render test with ratatui TestBackend
-- one-shot `--task` mode streams, auto-approves, writes a transcript, and prints the final frame
-- desktop: verified window + approval modal + answer (`.wstack/qa/desktop-simple/`); NSIS bundle configured
+- one-shot `--task` mode streams, auto-approves, writes a transcript, then exits
+- desktop: artifact `.wstack/qa/desktop-simple/` (window + approval modal + answer); NSIS bundle configured (`apps/desktop/src-tauri/tauri.conf.json:18`)
