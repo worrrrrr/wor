@@ -16,13 +16,17 @@
 
 	let { open = $bindable(true), onSettings }: { open?: boolean; onSettings?: () => void } = $props();
 
-	const navItem = [
+	const nav = [
 		{ icon: MessagesCircle, href: '/chat', label: 'แชท' },
 		{ icon: Bot, href: '/agent', label: 'Agents' },
 		{ icon: FolderKanban, href: '/project', label: 'โปรเจกต์' }
 	];
 
 	const path = $derived(page.url.pathname);
+
+	const railBtn =
+		'grid h-9 w-9 place-items-center rounded-md text-muted hover:bg-hover hover:text-ink';
+	const railActive = 'bg-accent-soft text-accent hover:bg-accent-soft hover:text-accent';
 
 	function drop(id: string, title: string) {
 		if (!confirm(`ลบแชท "${title}"?`)) return;
@@ -31,10 +35,10 @@
 	}
 </script>
 
-<div class="left" data-open={open}>
-	<nav class="rail" aria-label="แถบเครื่องมือ">
+<div class="flex h-full min-h-0 border-r border-line bg-panel">
+	<nav class="flex w-13 shrink-0 flex-col items-center gap-1 py-2" aria-label="แถบเครื่องมือ">
 		<button
-			class="rail-btn"
+			class="{railBtn} cursor-pointer border-0 bg-transparent"
 			type="button"
 			title={open ? 'ย่อรายการแชท' : 'ขยายรายการแชท'}
 			aria-label={open ? 'ย่อรายการแชท' : 'ขยายรายการแชท'}
@@ -44,15 +48,15 @@
 			<PanelLeft size={18} />
 		</button>
 
-		<a class="rail-btn" href="/" title="แชทใหม่" aria-label="แชทใหม่">
+		<a class="{railBtn} no-underline" href="/" title="แชทใหม่" aria-label="แชทใหม่">
 			<SquarePen size={18} />
 		</a>
 
-		<div class="rule"></div>
+		<div class="my-1 h-px w-5.5 bg-line"></div>
 
-		{#each navItem as item (item.href)}
+		{#each nav as item (item.href)}
 			<a
-				class="rail-btn"
+				class="{railBtn} no-underline {path.startsWith(item.href) ? railActive : ''}"
 				href={item.href}
 				title={item.label}
 				aria-label={item.label}
@@ -62,10 +66,10 @@
 			</a>
 		{/each}
 
-		<div class="spacer"></div>
+		<div class="flex-1"></div>
 
 		<button
-			class="rail-btn"
+			class="{railBtn} cursor-pointer border-0 bg-transparent"
 			type="button"
 			title={app.theme === 'dark' ? 'ธีมสว่าง' : 'ธีมมืด'}
 			aria-label="สลับธีม"
@@ -79,7 +83,7 @@
 		</button>
 
 		<button
-			class="rail-btn"
+			class="{railBtn} cursor-pointer border-0 bg-transparent"
 			type="button"
 			title="ตั้งค่า"
 			aria-label="ตั้งค่า"
@@ -90,24 +94,32 @@
 	</nav>
 
 	{#if open}
-		<aside class="list" aria-label="แชทที่บันทึกไว้">
-			<header>
+		<aside class="flex w-53 shrink-0 flex-col gap-1 overflow-y-auto p-2" aria-label="แชทที่บันทึกไว้">
+			<header class="flex items-center justify-between px-2 py-1 text-xs tracking-wide text-faint uppercase">
 				<span>แชท</span>
-				<span class="count">{app.chats.length}</span>
+				<span class="tabular-nums">{app.chats.length}</span>
 			</header>
 
 			{#if app.chats.length === 0}
-				<p class="empty">ส่งข้อความแรกแล้วแชทจะมาอยู่ที่นี่</p>
+				<p class="m-0 px-2 py-1 text-xs leading-relaxed text-faint break-words [overflow-wrap:anywhere]">
+					ส่งข้อความแรกแล้วแชทจะมาอยู่ที่นี่
+				</p>
 			{:else}
-				<ul>
+				<ul class="m-0 grid list-none gap-0.5 p-0">
 					{#each app.chats as chat (chat.id)}
-						<li>
-							<a href={`/chat/${chat.id}`} aria-current={path === `/chat/${chat.id}` ? 'page' : undefined}>
-								<span class="title">{chat.title}</span>
-								<span class="when">{new Date(chat.updatedAt).toLocaleDateString('th-TH')}</span>
+						<li class="group flex items-center gap-1 rounded-md hover:bg-hover">
+							<a
+								class="grid min-w-0 flex-1 gap-px px-2 py-1.5 text-sm text-muted no-underline hover:no-underline"
+								href={`/chat/${chat.id}`}
+								aria-current={path === `/chat/${chat.id}` ? 'page' : undefined}
+							>
+								<span class="truncate">{chat.title}</span>
+								<span class="text-[11px] text-faint">
+									{new Date(chat.updatedAt).toLocaleDateString('th-TH')}
+								</span>
 							</a>
 							<button
-								class="del"
+								class="mr-1 grid h-6 w-6 cursor-pointer place-items-center rounded-sm border-0 bg-transparent text-faint opacity-0 group-hover:opacity-100 hover:bg-danger-soft hover:text-danger"
 								type="button"
 								title="ลบแชท"
 								aria-label={`ลบ ${chat.title}`}
@@ -122,149 +134,4 @@
 		</aside>
 	{/if}
 </div>
-
-<style>
-	.left {
-		display: flex;
-		height: 100%;
-		min-height: 0;
-		background: var(--panel);
-		border-right: 1px solid var(--line);
-	}
-
-	.rail {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: var(--space-2);
-		width: var(--rail-w);
-		flex: 0 0 var(--rail-w);
-		padding: var(--space-4) 0;
-	}
-
-	.rail-btn {
-		width: 36px;
-		height: 36px;
-		display: grid;
-		place-items: center;
-		padding: 0;
-		border: 0;
-		border-radius: var(--radius-md);
-		background: transparent;
-		color: var(--text-muted);
-		cursor: pointer;
-		text-decoration: none;
-	}
-	.rail-btn:hover {
-		background: var(--surface-hover);
-		color: var(--text);
-		text-decoration: none;
-	}
-	.rail-btn[aria-current='page'] {
-		background: var(--accent-soft);
-		color: var(--accent);
-	}
-
-	.rule {
-		width: 22px;
-		height: 1px;
-		background: var(--line);
-		margin: var(--space-2) 0;
-	}
-	.spacer {
-		flex: 1;
-	}
-
-	.list {
-		width: 212px;
-		flex: 0 0 212px;
-		min-height: 0;
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-3);
-		padding: var(--space-5) var(--space-4);
-		overflow-y: auto;
-	}
-	.list header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 0 var(--space-3);
-		font-size: var(--text-xs);
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: var(--text-faint);
-	}
-	.count {
-		font-variant-numeric: tabular-nums;
-	}
-	.empty {
-		margin: 0;
-		padding: var(--space-3);
-		font-size: var(--text-xs);
-		color: var(--text-faint);
-		line-height: var(--leading-normal);
-	}
-	ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: 2px;
-	}
-	li {
-		display: flex;
-		align-items: center;
-		gap: var(--space-2);
-		border-radius: var(--radius-md);
-	}
-	li:hover {
-		background: var(--surface-hover);
-	}
-	li a {
-		flex: 1;
-		min-width: 0;
-		display: grid;
-		gap: 1px;
-		padding: var(--space-3) var(--space-4);
-		color: var(--text-muted);
-		text-decoration: none;
-	}
-	li a[aria-current='page'] {
-		color: var(--text);
-	}
-	li a:hover {
-		text-decoration: none;
-	}
-	.title {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: var(--text-sm);
-	}
-	.when {
-		font-size: var(--text-2xs);
-		color: var(--text-faint);
-	}
-	.del {
-		width: 24px;
-		height: 24px;
-		margin-right: var(--space-2);
-		display: grid;
-		place-items: center;
-		border: 0;
-		border-radius: var(--radius-sm);
-		background: transparent;
-		color: var(--text-faint);
-		cursor: pointer;
-		opacity: 0;
-	}
-	li:hover .del {
-		opacity: 1;
-	}
-	.del:hover {
-		color: var(--danger);
-		background: var(--danger-soft);
-	}
-</style>
 

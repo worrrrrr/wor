@@ -1,5 +1,35 @@
 @import 'tailwindcss';
 
+/* Map the design tokens to Tailwind utilities, so components stay markup-only:
+   bg-panel, text-muted, border-line, bg-accent, text-on-accent, hover:bg-hover … */
+@theme inline {
+	--color-bg: var(--bg);
+	--color-panel: var(--panel);
+	--color-raised: var(--panel-raised);
+	--color-line: var(--line);
+	--color-line-strong: var(--line-strong);
+	--color-ink: var(--text);
+	--color-muted: var(--text-muted);
+	--color-faint: var(--text-faint);
+	--color-accent: var(--accent);
+	--color-on-accent: var(--on-accent);
+	--color-accent-soft: var(--accent-soft);
+	--color-hover: var(--surface-hover);
+	--color-danger: var(--danger);
+	--color-danger-soft: var(--danger-soft);
+	--color-overlay: var(--overlay-soft);
+
+	--font-sans: var(--font-sans);
+	--font-mono: var(--font-mono);
+
+	--radius-sm: var(--radius-sm);
+	--radius-md: var(--radius-md);
+	--radius-lg: var(--radius-lg);
+	--radius-xl: var(--radius-xl);
+
+	--spacing: 4px;
+}
+
 /* ============================================================================
    Design tokens — 3 layers
    1. primitive  : raw values, never used by components
