@@ -47,9 +47,6 @@
 	const head = 'flex items-center justify-between px-2 py-1 text-xs tracking-wide text-faint uppercase';
 
 	const narrow = $derived(sidebar.autoHide && !hovered);
-	const anySection = $derived(
-		sidebar.showChats || sidebar.showProjects || sidebar.showAgents || sidebar.showSkills || sidebar.showPlugins
-	);
 
 	function drop(id: string, title: string) {
 		if (!confirm(`ลบแชท "${title}"?`)) return;
@@ -160,7 +157,6 @@
 			<div class="flex items-center px-1 pb-1">
 				<span class="text-sm font-semibold tracking-tight text-ink">wor</span>
 			</div>
-			{#if sidebar.showChats}
 				<div class="mt-0.5 {head}">
 					<span>แชท</span>
 					<span class="tabular-nums">{app.chats.length}</span>
@@ -196,9 +192,7 @@
 						{/each}
 					</ul>
 				{/if}
-			{/if}
 
-			{#if sidebar.showAgents}
 				<div class="mt-2 {head}">
 					<span>Agents</span>
 					<span class="tabular-nums">{app.agents.length}</span>
@@ -213,9 +207,7 @@
 						</a>
 					{/each}
 				{/if}
-			{/if}
 
-			{#if sidebar.showProjects}
 				<div class="mt-2 {head}">
 					<span>โปรเจกต์</span>
 					<span class="tabular-nums">{app.projects.length}</span>
@@ -230,9 +222,7 @@
 						</a>
 					{/each}
 				{/if}
-			{/if}
 
-			{#if sidebar.showSkills}
 				<div class="mt-2 {head}">
 					<span>Skills</span>
 					<span class="tabular-nums">{skillsState.items.length}</span>
@@ -248,9 +238,7 @@
 					{/each}
 				{/if}
 				<a class="{rowCls} text-xs" href="/skill">+ เพิ่ม skill</a>
-			{/if}
 
-			{#if sidebar.showPlugins}
 				<div class="mt-2 {head}">
 					<span>Plugins</span>
 					<span class="tabular-nums">{pluginsState.items.length}</span>
@@ -266,13 +254,7 @@
 					{/each}
 				{/if}
 				<a class="{rowCls} text-xs" href="/plugin">+ เพิ่ม plugin</a>
-			{/if}
 
-			{#if !anySection}
-				<p class="m-0 px-2 py-2 text-xs leading-relaxed text-faint">
-					ทุกอันถูกซ่อน — เปิดกลับได้จากปุ่ม ⋯ ใน rail
-				</p>
-			{/if}
 		</aside>
 	{/if}
 
@@ -321,6 +303,8 @@
 		</div>
 	{/if}
 </div>
+
+
 
 
 
