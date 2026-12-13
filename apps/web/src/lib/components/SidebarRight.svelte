@@ -1,98 +1,164 @@
 <script lang="ts">
-	import { RotateCcw, Server } from '@lucide/svelte';
-	import { DEFAULT_SETTINGS, type Settings } from '#lib/chat';
+	import { Maximize, Minimize, PanelRight, X } from '@lucide/svelte';
+	import { app, patchSettings, refreshModels } from '#lib/app-state.svelte';
+	import { DEFAULT_SETTINGS } from '#lib/chat';
 
-	type Props = {
-		settings: Settings;
-		reachable: boolean | null;
-		onChange: (patch: Partial<Settings>) => void;
-	};
+	let {
+		open = $bindable(false),
+		max = $bindable(false)
+	}: { open?: boolean; max?: boolean } = $props();
 
-	let { settings, reachable, onChange }: Props = $props();
+	function close() {
+		open = false;
+		max = false;
+	}
 </script>
 
-<aside class="right right-inner">
-	<div class="head">
-		<span>ตั้งค่า</span>
-	</div>
+{#if open}
+	<section class="panel" data-max={max} aria-label="ตั้งค่า">
+		<header>
+			<span class="title">ตั้งค่า</span>
+			<div class="acts">
+				<button
+					class="icon"
+					type="button"
+					title={max ? 'ย่อกลับ' : 'ขยายเต็มกลางจอ'}
+					aria-label={max ? 'ย่อกลับ' : 'ขยายเต็มกลางจอ'}
+					onclick={() => (max = !max)}
+				>
+					{#if max}
+						<Minimize size={15} />
+					{:else}
+						<Maximize size={15} />
+					{/if}
+				</button>
+				<button class="icon" type="button" title="ปิด" aria-label="ปิด" onclick={close}>
+					<X size={15} />
+				</button>
+			</div>
+		</header>
 
-	<label class="field">
-		<span class="k">Ollama base URL</span>
-		<input
-			value={settings.baseUrl}
-			oninput={(e) => onChange({ baseUrl: e.currentTarget.value })}
-			spellcheck="false"
-		/>
-		<span class="help">
-			<Server size={12} />
-			{#if reachable === null}
-				กำลังตรวจ…
-			{:else if reachable}
-				เชื่อมต่อได้
-			{:else}
-				เชื่อมต่อไม่ได้ — ตรวจว่า <code>ollama serve</code> รันอยู่
-			{/if}
-		</span>
-	</label>
+		<div class="body">
+			<label class="field">
+				<span class="k">Ollama base URL</span>
+				<div class="inline">
+					<input
+						value={app.settings.baseUrl}
+						oninput={(e) => patchSettings({ baseUrl: e.currentTarget.value })}
+						spellcheck="false"
+					/>
+					<button class="btn" type="button" onclick={() => refreshModels()}>ตรวจ</button>
+				</div>
+				<span class="help">
+					{#if app.reachable === null}กำลังตรวจ…
+					{:else if app.reachable}เชื่อมต่อได้ · {app.models.length} โมเดล
+					{:else}เชื่อมต่อไม่ได้ — ตรวจว่า <code>ollama serve</code> รันอยู่{/if}
+				</span>
+			</label>
 
-	<label class="field">
-		<span class="k">System prompt</span>
-		<textarea
-			rows="6"
-			value={settings.instructions}
-			oninput={(e) => onChange({ instructions: e.currentTarget.value })}
-		></textarea>
-	</label>
+			<label class="field">
+				<span class="k">โมเดลเริ่มต้น</span>
+				<select
+					value={app.settings.model}
+					onchange={(e) => patchSettings({ model: e.currentTarget.value })}
+				>
+					{#each app.models as m (m)}
+						<option value={m}>{m}</option>
+					{/each}
+					{#if !app.models.includes(app.settings.model)}
+						<option value={app.settings.model}>{app.settings.model} (ไม่ได้ติดตั้ง)</option>
+					{/if}
+				</select>
+			</label>
 
+			<label class="field">
+				<span class="k">System prompt เริ่มต้น</span>
+				<textarea
+					rows="6"
+					value={app.settings.instructions}
+					oninput={(e) => patchSettings({ instructions: e.currentTarget.value })}
+				></textarea>
+			</label>
+
+			<button
+				class="btn"
+				type="button"
+				onclick={() => patchSettings({ instructions: DEFAULT_SETTINGS.instructions })}
+			>
+				คืนค่า prompt
+			</button>
+		</div>
+	</section>
+{:else}
 	<button
-		class="btn"
+		class="handle"
 		type="button"
-		onclick={() => onChange({ baseUrl: DEFAULT_SETTINGS.baseUrl, instructions: DEFAULT_SETTINGS.instructions })}
+		title="เปิดตั้งค่า"
+		aria-label="เปิดตั้งค่า"
+		onclick={() => (open = true)}
 	>
-		<RotateCcw size={14} />
-		คืนค่าเริ่มต้น
+		<PanelRight size={16} />
 	</button>
-
-	<p class="note">
-		ทุกอย่างรันในเบราว์เซอร์ คุยกับ Ollama ที่ <code>127.0.0.1</code> ตรง ๆ — ไม่มี server ของแอป
-		และไม่มีคีย์หลุดออกไปไหน
-	</p>
-</aside>
+{/if}
 
 <style>
-	.right-inner {
+	.panel {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-7);
-		padding: var(--space-6);
-		height: 100%;
-		min-width: 0;
-		overflow-y: auto;
-		overflow-x: hidden;
+		min-height: 0;
+		width: var(--right-w);
+		flex: 0 0 var(--right-w);
+		background: var(--panel);
+		border-left: 1px solid var(--line);
+	}
+	/* maximized = takes the middle of the shell (owner's behaviour) */
+	.panel[data-max='true'] {
+		flex: 1 1 auto;
+		width: auto;
 	}
 
-	.head {
+	header {
 		display: flex;
 		align-items: center;
-		height: var(--toggle-size);
-		padding-right: 44px;
+		justify-content: space-between;
+		height: 44px;
+		padding: 0 var(--space-4) 0 var(--space-5);
+		border-bottom: 1px solid var(--line);
+	}
+	.title {
+		font-size: var(--text-sm);
 		font-weight: var(--weight-medium);
-		justify-content: flex-end;
+	}
+	.acts {
+		display: flex;
+		gap: var(--space-2);
+	}
+
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+		padding: var(--space-5);
+		overflow-y: auto;
+		max-width: 640px;
 	}
 
 	.field {
 		display: grid;
 		gap: var(--space-3);
 	}
-
 	.k {
 		font-size: var(--text-xs);
 		color: var(--text-faint);
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
 	}
-
+	.inline {
+		display: flex;
+		gap: var(--space-3);
+	}
 	input,
+	select,
 	textarea {
 		width: 100%;
 		padding: var(--space-4) var(--space-5);
@@ -102,30 +168,47 @@
 		color: var(--text);
 		font: inherit;
 		font-size: var(--text-sm);
+	}
+	textarea {
 		resize: vertical;
 	}
-
 	.help {
-		display: flex;
-		align-items: center;
-		gap: var(--space-3);
 		font-size: var(--text-xs);
 		color: var(--text-faint);
 	}
 
-	code {
-		font-size: var(--text-2xs);
-		padding: 1px 4px;
-		border-radius: var(--radius-xs);
-		background: var(--surface-3);
+	.icon {
+		width: 28px;
+		height: 28px;
+		display: grid;
+		place-items: center;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-md);
+		background: transparent;
+		color: var(--text-muted);
+		cursor: pointer;
+	}
+	.icon:hover {
+		background: var(--surface-hover);
+		color: var(--text);
 	}
 
-	.note {
-		margin-top: auto;
-		font-size: var(--text-xs);
-		color: var(--text-faint);
-		line-height: var(--leading-normal);
-		overflow-wrap: anywhere;
+	.handle {
+		align-self: flex-start;
+		width: 32px;
+		height: 32px;
+		margin-top: var(--space-4);
+		display: grid;
+		place-items: center;
+		border: 0;
+		border-radius: var(--radius-md);
+		background: transparent;
+		color: var(--text-muted);
+		cursor: pointer;
+	}
+	.handle:hover {
+		background: var(--surface-hover);
+		color: var(--text);
 	}
 </style>
-
